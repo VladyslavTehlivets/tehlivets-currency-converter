@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -12,22 +13,34 @@ type ComposeService = {
   healthcheck?: { test: string[] };
   volumes?: Mount[];
 };
-type DevEnvironment = { services: Record<string, ComposeService> };
+type ComposeVolume = { name: string; external?: boolean; driver?: string; driver_opts?: Record<string, string> };
+type DevEnvironment = {
+  name: string;
+  services: Record<string, ComposeService>;
+  volumes?: Record<string, ComposeVolume>;
+};
 
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-function devEnvironment(): DevEnvironment {
-  const resolved = execFileSync('docker', ['compose', 'config', '--format', 'json'], {
+const coldComposeStartLimitMs = 60_000;
+
+const devEnvironment: DevEnvironment = JSON.parse(
+  execFileSync('docker', ['compose', 'config', '--format', 'json'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
-  });
-  return JSON.parse(resolved);
-}
+    timeout: coldComposeStartLimitMs,
+  }),
+);
 
 function service(name: string): ComposeService {
-  const found = devEnvironment().services[name];
+  const found = devEnvironment.services[name];
   if (!found) throw new Error(`the dev environment has no ${name} service`);
   return found;
+}
+
+function runtimeImageSteps(): string[] {
+  const dockerfile = readFileSync(`${repositoryRoot}/Dockerfile`, 'utf8');
+  return dockerfile.slice(dockerfile.lastIndexOf('\nFROM ')).split('\n');
 }
 
 describe('the dev environment', () => {
@@ -45,6 +58,15 @@ describe('the dev environment', () => {
     expect(service('postgres').volumes).toEqual([
       expect.objectContaining({ type: 'volume', source: 'postgres-data', target: '/var/lib/postgresql/data' }),
     ]);
+  });
+
+  it('keeps that volume as a local store that compose creates for this project', () => {
+    const { name, volumes } = devEnvironment;
+    expect(volumes?.['postgres-data']).toEqual({ name: `${name}_postgres-data` });
+  });
+
+  it('reports the store healthy only over TCP, which the first-start init server does not serve', () => {
+    expect(service('postgres').healthcheck?.test.join(' ')).toContain('pg_isready -h 127.0.0.1 ');
   });
 
   it('answers on the address and port the dev probe reads', () => {
@@ -75,5 +97,9 @@ describe('the dev environment', () => {
     const probe = service('api').healthcheck?.test.join(' ') ?? '';
     expect(probe).toContain('http://127.0.0.1:7070/');
     expect(probe).toContain('Currency Converter');
+  });
+
+  it('lets its unprivileged user read the web export from an owner-only checkout', () => {
+    expect(runtimeImageSteps()).toContain('COPY --from=web-export --chmod=755 /build/web/out web/out');
   });
 });

@@ -43,6 +43,9 @@ Only (a) keeps the whole start path in the repository and under review.
 - The factory janitor can remove a compose container that has neither setting. Dev then loses its store and the API cannot start.
 - Each setting alone stops the janitor. Keep both. The policy restarts the store after a reboot, and the volume keeps the worksheets.
 - A store that you start for tests now stays up until you stop it. `docker compose down -v` deletes its worksheets.
+- Dev uses that store. Leave it running after tests. `unless-stopped` does not restart a store that you stop.
+- The store check connects over TCP. The first-start init server of Postgres listens on its Unix socket only.
+- The image sets the web export to mode `755`. An owner-only checkout then still serves its files to `nobody`.
 - Known limit: all checkouts share the compose project `currency-converter`. An older branch can recreate the store without both settings.
 
 ## Reuse

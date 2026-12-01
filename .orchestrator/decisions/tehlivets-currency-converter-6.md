@@ -16,3 +16,6 @@ The polisher role made these decisions on 2026-12-01, after the merge of pull re
 9. Hashed session ids and a purge of expired rows stay open. They change sign-in code that this item does not own.
 10. The committed probe evidence stays unchanged. It holds no credential, and the git history already keeps it.
 11. CI keeps its own `pg_isready` service check. No note and no red run points at it.
+12. CI run 46569517956 on merge commit `6577f2d` is green. The `ci-passed` step needs no code change.
+13. The factory keeps that step waiting. Its push sweep records the deploy head only for a project with an `accepted` item.
+14. This item stays `in-progress`, so the polisher blocks it and asks for a factory fix. This stops the repeat runs.

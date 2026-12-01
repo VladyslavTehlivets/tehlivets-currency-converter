@@ -39,6 +39,11 @@ Only (a) keeps the whole start path in the repository and under review.
 - Build steps reach the host loopback, which includes Postgres on 5446. Remove `network: host` when bridge DNS works.
 - `/v1/health` reports revision `local` in this container. The image does not carry its commit yet.
 - Known limit: at boot, Docker can start the container before `wg0` holds 10.13.13.4. The port bind then fails, and `restart: unless-stopped` does not retry it. Run `docker compose up -d --wait` again after a reboot. A reconciler like yana ADR 050 can fix this later.
+- Amended 2026-12-01, item tehlivets-currency-converter-6: `postgres` has `restart: unless-stopped` and the named volume `postgres-data`.
+- The factory janitor can remove a compose container that has neither setting. Dev then loses its store and the API cannot start.
+- Each setting alone stops the janitor. Keep both. The policy restarts the store after a reboot, and the volume keeps the worksheets.
+- A store that you start for tests now stays up until you stop it. `docker compose down -v` deletes its worksheets.
+- Known limit: all checkouts share the compose project `currency-converter`. An older branch can recreate the store without both settings.
 
 ## Reuse
 

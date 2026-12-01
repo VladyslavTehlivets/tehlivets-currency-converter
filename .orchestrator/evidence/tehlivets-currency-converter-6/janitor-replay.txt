@@ -1,0 +1,6 @@
+# Janitor rule replay against the dev postgres, 2026-12-01T01:58:26Z
+factory source: project-orchestrator 479e197, dist/janitor/reclaimable-container.js
+Environment=ORCH_JANITOR_CONTAINERS=on
+as defined    {"reclaim":true,"because":"its session ended and nothing else is holding it"}
+with restart  {"reclaim":false,"because":"docker is told to keep it running"}
+named volume  {"reclaim":false,"because":"it holds a named volume, which can be somebody's data"}

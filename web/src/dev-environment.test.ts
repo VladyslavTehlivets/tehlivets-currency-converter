@@ -3,12 +3,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 type PublishedPort = { host_ip?: string; published: string; target: number };
+type Mount = { type: string; source: string; target: number | string };
 type ComposeService = {
   ports?: PublishedPort[];
   environment?: Record<string, string>;
   depends_on?: Record<string, { condition: string }>;
   restart?: string;
   healthcheck?: { test: string[] };
+  volumes?: Mount[];
 };
 type DevEnvironment = { services: Record<string, ComposeService> };
 
@@ -32,6 +34,16 @@ describe('the dev environment', () => {
   it('keeps the worksheet store on loopback port 5446 for local runs and the e2e server', () => {
     expect(service('postgres').ports).toEqual([
       expect.objectContaining({ host_ip: '127.0.0.1', published: '5446', target: 5432 }),
+    ]);
+  });
+
+  it('keeps the worksheet store running after a reboot or an abandoned session', () => {
+    expect(service('postgres').restart).toBe('unless-stopped');
+  });
+
+  it('keeps worksheets in a named volume that outlives the store container', () => {
+    expect(service('postgres').volumes).toEqual([
+      expect.objectContaining({ type: 'volume', source: 'postgres-data', target: '/var/lib/postgresql/data' }),
     ]);
   });
 

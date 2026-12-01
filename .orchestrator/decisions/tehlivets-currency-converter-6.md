@@ -19,3 +19,5 @@ The polisher role made these decisions on 2026-12-01, after the merge of pull re
 12. CI run 46569517956 on merge commit `6577f2d` is green. The `ci-passed` step needs no code change.
 13. The factory keeps that step waiting. Its push sweep records the deploy head only for a project with an `accepted` item.
 14. This item stays `in-progress`, so the polisher blocks it and asks for a factory fix. This stops the repeat runs.
+15. Run 46586014489 failed on the fix branch. A cold `docker compose` start took 6.2 seconds inside a 5-second test limit.
+16. The descriptor test now reads the compose project once, outside that limit. A 60-second limit bounds the command.

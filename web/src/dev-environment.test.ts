@@ -22,16 +22,18 @@ type DevEnvironment = {
 
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-function devEnvironment(): DevEnvironment {
-  const resolved = execFileSync('docker', ['compose', 'config', '--format', 'json'], {
+const coldComposeStartLimitMs = 60_000;
+
+const devEnvironment: DevEnvironment = JSON.parse(
+  execFileSync('docker', ['compose', 'config', '--format', 'json'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
-  });
-  return JSON.parse(resolved);
-}
+    timeout: coldComposeStartLimitMs,
+  }),
+);
 
 function service(name: string): ComposeService {
-  const found = devEnvironment().services[name];
+  const found = devEnvironment.services[name];
   if (!found) throw new Error(`the dev environment has no ${name} service`);
   return found;
 }
@@ -59,7 +61,7 @@ describe('the dev environment', () => {
   });
 
   it('keeps that volume as a local store that compose creates for this project', () => {
-    const { name, volumes } = devEnvironment();
+    const { name, volumes } = devEnvironment;
     expect(volumes?.['postgres-data']).toEqual({ name: `${name}_postgres-data` });
   });
 

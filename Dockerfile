@@ -16,7 +16,7 @@ RUN ./mvnw -B -q -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=api-jar /build/worksheet-api/target/worksheet-api.jar worksheet-api.jar
-COPY --from=web-export /build/web/out web/out
+COPY --from=web-export --chmod=755 /build/web/out web/out
 ENV PORT=7070 WEB_EXPORT_DIR=/app/web/out
 EXPOSE 7070
 USER nobody

@@ -1,0 +1,44 @@
+# Read-only probes, 2026-12-01T01:58:24Z, item tehlivets-currency-converter-6
+
+$ DoH A 10.13.13.4
+{"Status":3,"TC":false,"RD":true,"RA":true,"AD":true,"CD":false,"Question":[{"name":"10.13.13.4","type":1}],"Authority":[{"name":"","type":6,"TTL":86400,"data":"a.root-servers.net. nstld.verisign-grs.com. 2026113002 1800 900 604800 86400"}]}
+$ getent hosts 10.13.13.4
+exit=2
+$ ip -brief addr show wg0
+wg0              UNKNOWN        10.13.13.4/32 
+$ curl http://10.13.13.4:7070/
+curl: (7) Failed to connect to 10.13.13.4 port 7070 after 0 ms: Could not connect to server
+http=000
+$ ss -ltn on 7070 and 5446
+no listener
+$ orchestrator urls tehlivets-currency-converter --probe
+
+tehlivets-currency-converter
+  dev            http://10.13.13.4:7070/  UNREACHABLE  BROKEN: unreachable
+$ docker ps -a, project currency-converter
+currency-converter-api-1 | Restarting (1) 38 seconds ago | currency-converter-api
+$ docker network and volumes
+currency-converter_default
+named volumes of the project: 0
+$ docker inspect api
+status=restarting exit=1 restarts=101 restartPolicy=unless-stopped created=2026-11-21T16:42:20.933233889Z workingDir=/home/vtehpi/projects/tehlivets-currency-converter
+$ docker logs api, cause lines
+      2 	at com.zaxxer.hikari.pool.HikariPool.throwPoolInitializationException(HikariPool.java:584)
+      3 Caused by: java.net.UnknownHostException: postgres
+      2 Caused by: org.postgresql.util.PSQLException: The connection attempt failed.
+      2 Exception in thread "main" com.zaxxer.hikari.pool.HikariPool$PoolInitializationException: Failed to initialize pool: The connection attempt failed.
+$ docker compose config, postgres
+{"restart":null,"volumes":null,"ports":[{"mode":"ingress","host_ip":"127.0.0.1","target":5432,"published":"5446","protocol":"tcp"}]}
+$ postgres image volumes
+{"/var/lib/postgresql/data":{}}
+$ boot
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+  0 9b067baac2c44d1895ecaa27fc2700fc Tue 2026-12-01 01:23:00 CET Tue 2026-12-01 02:58:21 CET
+$ network endpoints in the docker journal since boot
+    101 ep=currency-converter-api-1
+$ gh run list
+completed	success	docs: sign-in v2 keeps the item 3 build and guards the provider door …	ci	base-functionality	push	44928471563	43s	2026-11-21T17:09:17Z
+completed	success	docs: sign-in v2 keeps the item 3 build and guards the provider door (tehlivets-currency-converter-4)	ci	feat/4-meet-the-factory-s-people-sign-in-throug	pull_request	44927679714	38s	2026-11-21T17:00:50Z
+completed	success	docs: sign-in in README and CLAUDE.md	ci	docs/tehlivets-currency-converter-3	pull_request	44924301477	35s	2026-11-21T16:23:16Z
+completed	success	feat: people sign in through Google (tehlivets-currency-converter-3) …	ci	base-functionality	push	44918220944	43s	2026-11-21T15:15:34Z
+completed	success	feat: people sign in through Google (tehlivets-currency-converter-3)	ci	feat/3-meet-the-factory-s-people-sign-in-throug	pull_request	44917814020	32s	2026-11-21T15:11:02Z

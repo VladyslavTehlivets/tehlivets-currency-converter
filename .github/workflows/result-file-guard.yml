@@ -1,0 +1,57 @@
+name: result-file-guard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  result-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Refuse result files when the base ref says refuse (ADR-084)
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        shell: node {0}
+        run: |
+          const { execFileSync } = require("node:child_process");
+          const RESULT_FOLDERS = ["specs", "designs", "reviews", "handback", "evidence", "decisions", "runs"];
+          const RESULT_NAMES = new Set(["SUMMARY.md", "INPUT_NEEDED.md", "DECISIONS.md", "BACKLOG.md", "prompt.txt", "session.log"]);
+          const LAST_OUTPUT = /^last-.*\.txt$/;
+          const FACTORY_AGENT = /^\.claude\/agents\/factory-[^/]+\.md$/;
+          function isResultFile(path) {
+            if (FACTORY_AGENT.test(path)) return true;
+            const parts = path.split("/");
+            const name = parts.at(-1) ?? "";
+            const insideOrchestrator = parts[0] === ".orchestrator";
+            if (insideOrchestrator && parts.length > 2 && RESULT_FOLDERS.includes(parts[1] ?? "")) return true;
+            if (RESULT_NAMES.has(name) && (insideOrchestrator || parts.length === 1)) return true;
+            return insideOrchestrator && LAST_OUTPUT.test(name);
+          }
+          function policyOfTheBaseRef(baseRef) {
+            try {
+              return JSON.parse(execFileSync("git", ["show", `${baseRef}:.orchestrator/queue.json`], { encoding: "utf-8", stdio: "pipe" }));
+            } catch {
+              return null;
+            }
+          }
+          const baseRef = process.env.BASE_REF;
+          const refuses = policyOfTheBaseRef(baseRef)?.resultFiles === "refuse";
+          const added = execFileSync("git", ["diff", "--name-status", "--diff-filter=ARC", baseRef, "HEAD"], { encoding: "utf-8" })
+            .split("\n")
+            .map((line) => line.split("\t"))
+            .filter((columns) => /^[ARC]/.test(columns[0] ?? "") && columns.length > 1)
+            .map((columns) => columns.at(-1));
+          const offending = added.filter(isResultFile);
+          for (const path of offending) console.log(`${refuses ? "refused" : "would be refused"}: ${path}`);
+          if (offending.length === 0) console.log("no result file enters this branch");
+          else if (!refuses) console.log("the guard allows result files until .orchestrator/queue.json on the base branch says resultFiles: refuse");
+          process.exit(refuses && offending.length > 0 ? 1 : 0);

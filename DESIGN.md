@@ -58,6 +58,7 @@ The additional field, placeholder, rule, glass, and menu tokens preserve existin
 | `gradient-halo` | Primary-container ellipse, transparent at 68% | Conversion form backing |
 | `glyph-fill` | `#ffffff57` | Nested CTA circle |
 | `quiet-fill` | `#fff9` | Secondary CTA surface |
+| `eyebrow-fill` | `#ffffff8c` | Eyebrow pill. The code already uses it as `white/55`. |
 
 ## Typography
 
@@ -92,7 +93,7 @@ Phone padding is 16px 18px 35px. Tablet horizontal padding is 28px.
 The desktop hero uses columns of 1.02fr and 1fr, with a 60px gap.
 The desktop receipt uses columns of 1.45fr and 1fr.
 The hero gap stays 60px on tablets and becomes 44px on phones.
-Use one column below 768px. Use the menu below 1101px, as the approved prototype does.
+Use one column below 768px. Use the phone shell below 768px. Keep the current header from 768px.
 Keep the navigation position constant across routes.
 Use `measure-reading: 62ch` for prose and `43ch` for hero copy.
 Use `target-min: 44px`, `input-min: 49px`, `cta-min: 50px`, and `glyph-size: 38px`.
@@ -133,6 +134,36 @@ Use `commit` controls for form submission and `reachesAThumb` for smaller visibl
 Keep nested CTA glyphs decorative. The complete CTA is one accessible control.
 Keep forms labeled and connect each error through `aria-describedby` and `aria-invalid`.
 Use named primitive styles for every button and button-like link.
+
+## Phone shell
+
+Reason: ADR 0010 gives phones a glass header and a tab bar of three sections.
+These measures apply below 768px only. From 768px the shell does not change.
+The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `primary-container`.
+
+| Token | Value | Reason |
+| --- | --- | --- |
+| `glass-blur` | 24px | Content moves under the glass header and the tab bar. |
+| `phone-gutter` | `max(18px, env(safe-area-inset-left))`, the same at the right | Keeps content out of a landscape notch. |
+| `stack-gap` | 12px | Space between the header and the first card, and between feed cards. |
+| `header-top` | `max(8px, env(safe-area-inset-top))` | Keeps the header below the status bar. |
+| `header-height` | 56px | Holds the 44px brand link. |
+| `tab-bar-height` | 70px | The refd reference bar. |
+| `tab-bar-inset` | 32px from each side, or the safe-area inset when larger | The refd reference bar. |
+| `tab-bar-bottom` | `max(16px, env(safe-area-inset-bottom))` | Keeps the bar above the home indicator. |
+| `tab-pill-inset` | 3px | The current-tab pill sits inside the bar on every side. |
+| `mark-size` | 20px | A section mark reads above a 12px label. |
+| `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 18px)` | Bottom room of the page and space above the footer. The bar never covers content. |
+| `full-screen-card` | `calc(100dvh - header-top - header-height - stack-gap - tab-bar-room)` | One card fills the space between the header and the tab bar. |
+
+- Glass: `glass` fill, `glass-blur`, `shadow-island`, and a 1px `rule` edge.
+- With `prefers-reduced-transparency`, glass uses `menu` and no blur.
+- Current tab: a `primary-container` pill with `shadow-highlight`. The label is `on-primary-container` at weight 600.
+- Other tabs: `on-surface` at weight 400. A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
+- Chosen chip: `primary` fill and `on-primary` text. Other chips: `quiet-fill` and `shadow-cta-quiet`.
+- With `forced-colors`, the current tab and the chosen chip get a 2px `Highlight` border.
+- `scroll-padding-top` and `scroll-padding-bottom` keep a focused control clear of both glass bars.
+- The tab pill never slides. Chips and tabs use press scale only with motion allowed.
 
 ## Provider door
 

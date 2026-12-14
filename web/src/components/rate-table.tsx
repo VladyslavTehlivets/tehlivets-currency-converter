@@ -16,7 +16,7 @@ export function RateTable({
   ref: React.Ref<HTMLTableElement>
 }) {
   return (
-    <div className="-mx-1.75 overflow-x-auto md:mx-0">
+    <div className="-mx-1.75 overflow-x-auto max-md:hidden md:mx-0">
       <table ref={ref} tabIndex={-1} className="w-full border-collapse text-label-lg focus-visible:outline-none">
         <caption className="sr-only">Your dated rates</caption>
         <thead>

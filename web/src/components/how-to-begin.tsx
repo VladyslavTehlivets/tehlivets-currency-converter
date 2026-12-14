@@ -7,7 +7,7 @@ export function HowToBegin() {
   return (
     <>
       <PageHead title="Start with a rate." lede="Your worksheet has no rates yet." />
-      <Bezel>
+      <Bezel fullScreenOnPhone>
         <div className="flex min-h-82.5 flex-col items-center justify-center gap-4 text-center">
           <div
             aria-hidden="true"

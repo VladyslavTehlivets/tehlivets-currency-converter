@@ -57,7 +57,7 @@ export function ConversionResult() {
       return (
         <>
           <PageHead title="No result yet." lede="Your amount stays here." />
-          <Bezel>
+          <Bezel fullScreenOnPhone>
             <Notice tone="trouble" role="alert">
               {outcome.message}
             </Notice>

@@ -16,7 +16,7 @@ export function SiteFooter() {
       <span>Currency Converter · Made with care.</span>
       <nav aria-label="Footer" className="flex flex-wrap gap-5.5">
         {PRIMARY_LINKS.map((link) => (
-          <Link key={link.href} href={link.href} className={cn(reachesAThumb, 'whitespace-nowrap')}>
+          <Link key={link.href} href={link.href} className={cn(reachesAThumb, 'whitespace-nowrap max-md:hidden')}>
             {link.label}
           </Link>
         ))}

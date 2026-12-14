@@ -45,7 +45,7 @@ export function AddARate() {
   return (
     <>
       <PageHead title="Keep the rate with its date." lede="A direction, an amount, and a point in time." />
-      <Bezel>
+      <Bezel fullScreenOnPhone>
         <RateForm choices={choices} draft={draft} refusals={refusals} onDraftChange={setDraft} onKeep={keep} />
       </Bezel>
     </>

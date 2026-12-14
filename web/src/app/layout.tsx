@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { CANVAS_COLOUR } from '@/lib/browser-chrome'
 import { ColourMesh } from '@/components/shell/colour-mesh'
 import { SiteFooter } from '@/components/shell/site-footer'
+import { PhoneTabBar } from '@/components/shell/phone-tab-bar'
 import { SiteHeader } from '@/components/shell/site-header'
 import { SkipLink } from '@/components/ui/skip-link'
 import './globals.css'
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: CANVAS_COLOUR,
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,13 +35,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SkipLink target={MAIN_CONTENT}>Skip to content</SkipLink>
         <ColourMesh />
-        <div className="mx-auto max-w-290 px-4.5 pt-4 pb-9 md:px-7 md:pt-6 md:pb-16 lg:px-11">
+        <div className="mx-auto max-w-290 px-4.5 pt-4 pb-(--tab-bar-room) md:px-7 md:pt-6 md:pb-16 lg:px-11">
           <SiteHeader />
           <main id={MAIN_CONTENT} tabIndex={-1} className="focus-visible:outline-none">
             {children}
           </main>
           <SiteFooter />
         </div>
+        <PhoneTabBar />
       </body>
     </html>
   )

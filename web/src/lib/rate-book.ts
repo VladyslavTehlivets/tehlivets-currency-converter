@@ -33,3 +33,12 @@ export function rateBookAfterRemoval(
   if (answer.kind === 'refused' && answer.refusal.code === 'rate_not_found') return bookOf(remaining, null)
   return { kind: 'rates', rates, trouble: troubleIn(answer) }
 }
+
+export function currencyChipsOf(rates: DatedRate[]): string[] {
+  const currencies = [...new Set(rates.flatMap((rate) => [rate.from, rate.to]))].sort()
+  return currencies.filter((currency) => rates.some((rate) => rate.from !== currency && rate.to !== currency))
+}
+
+export function ratesNaming(rates: DatedRate[], currency: string): DatedRate[] {
+  return rates.filter((rate) => rate.from === currency || rate.to === currency)
+}

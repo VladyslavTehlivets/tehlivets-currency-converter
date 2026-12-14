@@ -30,7 +30,7 @@ export function ConversionReceiptView({
         action={<NestedCtaLink href={anotherConversionHref}>Another conversion</NestedCtaLink>}
       />
       <div className="grid gap-5.5 md:grid-cols-[1.45fr_1fr]">
-        <Bezel>
+        <Bezel fullScreenOnPhone>
           <Eyebrow>Converted amount</Eyebrow>
           <div className="font-display text-metric tabular-nums wrap-anywhere">
             {receipt.result} <small className="font-body text-unit tracking-normal">{target}</small>

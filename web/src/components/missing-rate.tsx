@@ -15,7 +15,7 @@ export function MissingRate({
   return (
     <>
       <PageHead title="One step needs a rate." lede="The required conversion direction is not available." />
-      <Bezel>
+      <Bezel fullScreenOnPhone>
         <div className="flex min-h-82.5 flex-col items-center justify-center gap-4 text-center">
           <h2 className="text-headline-lg">No result yet.</h2>
           <p className="max-w-[36ch]">Add a dated rate for the missing direction, then try again.</p>

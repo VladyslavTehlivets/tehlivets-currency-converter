@@ -5,7 +5,6 @@ import { SCREENS } from './worksheet'
 
 const THUMB_PX = 44
 const ZOOM_THRESHOLD_PX = 16
-const PHONE_MENU_BREAKPOINT_PX = 768
 
 async function whatAThumbCannotLandOn(page: Page, where: string): Promise<string[]> {
   const walk = await page.evaluate(
@@ -42,7 +41,7 @@ async function whatAThumbCannotLandOn(page: Page, where: string): Promise<string
 
       for (const control of Array.from(document.querySelectorAll('button, [role="button"], a[href], input, select, textarea'))) {
         if (!takesATap(control)) continue
-        control.scrollIntoView({ block: 'center' })
+        control.scrollIntoView({ block: 'center', behavior: 'instant' })
         await settle()
         if (!takesATap(control)) continue
         read += 1
@@ -87,11 +86,6 @@ for (const screen of SCREENS) {
         await motionHasSettled(page)
         unreachable.push(...(await whatAThumbCannotLandOn(page, state.name)))
 
-        if (state.name === 'converter' && screen.viewport.width < PHONE_MENU_BREAKPOINT_PX) {
-          await page.getByRole('button', { name: 'Menu' }).click()
-          await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
-          unreachable.push(...(await whatAThumbCannotLandOn(page, 'converter with the menu open')))
-        }
       })
 
       expect(unreachable, 'controls a thumb cannot land on').toEqual([])

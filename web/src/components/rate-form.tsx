@@ -29,13 +29,14 @@ export function RateForm({
   return (
     <form
       noValidate
+      className="max-md:flex max-md:flex-1 max-md:flex-col"
       aria-label="Your dated rate"
       onSubmit={(event) => {
         event.preventDefault()
         onKeep()
       }}
     >
-      <div className="grid gap-x-5.5 md:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 md:gap-x-5.5">
         <CurrencyField
           fieldId="from"
           label="From"
@@ -77,7 +78,7 @@ export function RateForm({
         />
       </FormField>
       <FormError message={onTheForm} />
-      <NestedCtaButton>Keep rate</NestedCtaButton>
+      <NestedCtaButton className="max-md:mt-auto max-md:w-full">Keep rate</NestedCtaButton>
     </form>
   )
 }

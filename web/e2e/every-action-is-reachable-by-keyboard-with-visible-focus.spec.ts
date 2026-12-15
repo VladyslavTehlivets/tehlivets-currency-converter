@@ -117,15 +117,16 @@ for (const screen of SCREENS) {
       await openTheConverter(page)
 
       if (phoneMenu) {
-        const menu = page.getByRole('button', { name: 'Menu' })
-        await menu.focus()
-        await page.keyboard.press('Enter')
-        await expect(menu).toHaveAttribute('aria-expanded', 'true')
+        const sections = page.getByRole('navigation', { name: 'Sections' })
+        await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0)
+        await sections.getByRole('link', { name: 'Convert' }).focus()
         await page.keyboard.press('Tab')
-        await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Convert' })).toBeFocused()
-        await page.keyboard.press('Escape')
-        await expect(menu).toHaveAttribute('aria-expanded', 'false')
-        await expect(menu).toBeFocused()
+        await expect(sections.getByRole('link', { name: 'Rates' })).toBeFocused()
+        await page.keyboard.press('Tab')
+        await expect(sections.getByRole('link', { name: 'How it works' })).toBeFocused()
+        await page.keyboard.press('Enter')
+        await expect(page).toHaveURL(/\/how-it-works$/)
+        await openTheConverter(page)
       }
 
       const amount = page.getByRole('textbox', { name: 'Amount' })
@@ -154,7 +155,10 @@ for (const screen of SCREENS) {
       await removeEurToPln.focus()
       await page.keyboard.press('Enter')
       await expect(removeEurToPln).toHaveCount(0)
-      await expect(page.getByRole('table', { name: 'Your dated rates' })).toBeFocused()
+      const visibleList = phoneMenu
+        ? page.getByRole('list', { name: 'Your dated rates' })
+        : page.getByRole('table', { name: 'Your dated rates' })
+      await expect(visibleList).toBeFocused()
     })
   })
 }

@@ -18,11 +18,14 @@ for (const screen of SCREENS) {
       await rateForm.getByRole('button', { name: 'Keep rate' }).click()
 
       await expect(page).toHaveURL(/\/rates\/?$/)
-      const rateRows = page.getByRole('table', { name: 'Your dated rates' }).getByRole('row')
-      await expect(rateRows).toHaveCount(2)
-      await expect(rateRows.nth(1)).toContainText('EUR → PLN')
-      await expect(rateRows.nth(1)).toContainText('4.2515')
-      await expect(rateRows.nth(1)).toContainText('2 Mar 2026, 12:00')
+      const onAPhone = screen.viewport.width < 768
+      const keptRate = onAPhone
+        ? page.getByRole('list', { name: 'Your dated rates' }).getByRole('listitem')
+        : page.getByRole('table', { name: 'Your dated rates' }).getByRole('row').nth(1)
+      await expect(keptRate).toHaveCount(1)
+      await expect(keptRate).toContainText('EUR → PLN')
+      await expect(keptRate).toContainText('4.2515')
+      await expect(keptRate).toContainText('2 Mar 2026, 12:00')
       expect(await heldWorksheetKey(page)).toEqual(expect.any(String))
 
       await page.goto('/')
@@ -45,7 +48,7 @@ for (const screen of SCREENS) {
       await expect(legs.first()).toContainText('EUR → PLN')
       await expect(legs.first()).toContainText('2 March 2026 · 12:00')
       await expect(legs.first()).toContainText('4.2515')
-      await expect(page.getByText('Example rates. This result is not a market quote.')).toBeVisible()
+      await expect(page.getByText('Example rates. This result is not a market quote.').filter({ visible: true })).toBeVisible()
     })
   })
 }

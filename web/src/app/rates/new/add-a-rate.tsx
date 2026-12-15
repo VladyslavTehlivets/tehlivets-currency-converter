@@ -9,7 +9,7 @@ import { localInputFromMoment, localInputNow, momentFromLocalInput } from '@/lib
 import { RATES_ROUTE } from '@/lib/routes'
 import { keepRate, type Refusal } from '@/lib/worksheet-api'
 import { Bezel } from '@/components/bezel'
-import { PageHead } from '@/components/page-head'
+import { CardHeadOnPhone, PageHead } from '@/components/page-head'
 import { RateForm } from '@/components/rate-form'
 
 const PREFERRED_DIRECTION = { from: 'USD', to: 'PLN' }
@@ -44,8 +44,9 @@ export function AddARate() {
 
   return (
     <>
-      <PageHead title="Keep the rate with its date." lede="A direction, an amount, and a point in time." />
-      <Bezel>
+      <PageHead title="Keep the rate with its date." lede="A direction, an amount, and a point in time." insideCardOnPhone />
+      <Bezel fullScreenOnPhone>
+        <CardHeadOnPhone title="Keep the rate with its date." lede="A direction, an amount, and a point in time." />
         <RateForm choices={choices} draft={draft} refusals={refusals} onDraftChange={setDraft} onKeep={keep} />
       </Bezel>
     </>

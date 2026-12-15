@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { conversionOutcomeOf } from '@/lib/conversion-outcome'
-import { rateBookAfterRemoval, rateBookOf } from '@/lib/rate-book'
+import { currencyChipsOf, rateBookAfterRemoval, rateBookOf, ratesNaming } from '@/lib/rate-book'
 import { THE_WORKSHEET_DID_NOT_ANSWER } from '@/lib/refusal-copy'
 import { convert, listRates, type DatedRate } from '@/lib/worksheet-api'
 import { holdWorksheetKey } from '@/lib/worksheet-key'
@@ -98,5 +98,28 @@ describe('removing a rate', () => {
       rates: kept,
       trouble: THE_WORKSHEET_DID_NOT_ANSWER,
     })
+  })
+})
+
+describe('narrowing the rate book by currency', () => {
+  const eurToPln = aDatedRate({ id: 'a', from: 'EUR', to: 'PLN' })
+  const plnToUsd = aDatedRate({ id: 'b', from: 'PLN', to: 'USD' })
+  const usdToPln = aDatedRate({ id: 'c', from: 'USD', to: 'PLN' })
+
+  it('a currency that every rate names offers no chip', () => {
+    expect(currencyChipsOf([eurToPln, plnToUsd, usdToPln])).toEqual(['EUR', 'USD'])
+  })
+
+  it('a single rate offers no chips', () => {
+    expect(currencyChipsOf([eurToPln])).toEqual([])
+  })
+
+  it('chips come in alphabetical order', () => {
+    const gbpToUsd = aDatedRate({ id: 'd', from: 'GBP', to: 'USD' })
+    expect(currencyChipsOf([plnToUsd, gbpToUsd, eurToPln])).toEqual(['EUR', 'GBP', 'PLN', 'USD'])
+  })
+
+  it('a chip keeps only the rates that name its currency', () => {
+    expect(ratesNaming([eurToPln, plnToUsd, usdToPln], 'USD')).toEqual([plnToUsd, usdToPln])
   })
 })

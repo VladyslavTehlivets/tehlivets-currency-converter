@@ -1,10 +1,15 @@
 import { cn } from '@/lib/utils'
-import { entersOnArrival, innerCore, outerBezel } from '@/components/ui/bezel-surface'
+import { coreFillsItsBezel, entersOnArrival, fillsAPhoneScreen, innerCore, outerBezel } from '@/components/ui/bezel-surface'
 
-export function Bezel({ className, children, ...props }: React.ComponentProps<'div'>) {
+export function Bezel({
+  className,
+  children,
+  fullScreenOnPhone = false,
+  ...props
+}: React.ComponentProps<'div'> & { fullScreenOnPhone?: boolean }) {
   return (
-    <div className={cn(outerBezel, entersOnArrival, className)} {...props}>
-      <div className={innerCore}>{children}</div>
+    <div data-full-screen-card={fullScreenOnPhone || undefined} className={cn(outerBezel, entersOnArrival, fullScreenOnPhone && fillsAPhoneScreen, className)} {...props}>
+      <div className={cn(innerCore, fullScreenOnPhone && coreFillsItsBezel)}>{children}</div>
     </div>
   )
 }

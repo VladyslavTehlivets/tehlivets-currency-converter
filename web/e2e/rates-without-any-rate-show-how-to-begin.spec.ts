@@ -4,7 +4,7 @@ import { holdInTheBrowser, plantWorksheet, resultRoute, SCREENS } from './worksh
 
 async function expectHowToBegin(page: Page) {
   await expect(page.getByRole('heading', { name: 'Start with a rate.' })).toBeVisible()
-  await expect(page.getByText('Your worksheet has no rates yet.')).toBeVisible()
+  await expect(page.getByText('Your worksheet has no rates yet.').filter({ visible: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Keep your first dated rate.' })).toBeVisible()
   await expect(page.getByRole('table', { name: 'Your dated rates' })).toHaveCount(0)
 }

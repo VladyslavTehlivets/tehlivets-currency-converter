@@ -23,7 +23,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        secondary: "bg-white/60 text-on-surface shadow-cta-quiet hover:bg-white",
+        secondary: "bg-quiet-fill text-on-surface shadow-cta-quiet hover:bg-white",
         muted: "bg-field text-on-surface shadow-highlight hover:bg-white",
       },
       size: aControlAt,

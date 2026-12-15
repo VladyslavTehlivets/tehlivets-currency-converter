@@ -36,6 +36,7 @@
   --color-placeholder: #e5e8df;
   --color-rule: #d4d8d077;
   --color-glass: #ffffffa8;
+  --color-quiet-fill: #fff9;
   --color-menu: #faf9f3fa;
   --color-provider-door: #ffffff;
   --color-provider-door-edge: #747775;
@@ -155,6 +156,39 @@
     --radius-bezel: 33px;
     --radius-core: var(--radius-md);
     --spacing-bezel: 6px;
+    --glass-blur: 24px;
+    --stack-gap: 12px;
+    --header-top: max(8px, env(safe-area-inset-top));
+    --header-height: 56px;
+    --tab-bar-height: 70px;
+    --phone-gutter-left: max(18px, env(safe-area-inset-left));
+    --phone-gutter-right: max(18px, env(safe-area-inset-right));
+    --tab-bar-inset-left: max(32px, env(safe-area-inset-left));
+    --tab-bar-inset-right: max(32px, env(safe-area-inset-right));
+    --tab-bar-bottom: max(16px, env(safe-area-inset-bottom));
+    --tab-pill-inset: 3px;
+    --mark-size: 20px;
+    --tab-bar-room: calc(var(--tab-bar-height) + var(--tab-bar-bottom) + 18px);
+    --full-screen-card: calc(100dvh - var(--header-top) - var(--header-height) - var(--stack-gap) - var(--tab-bar-room));
+  }
+
+  html {
+    scroll-padding-top: calc(var(--header-top) + var(--header-height) + var(--stack-gap));
+    scroll-padding-bottom: var(--tab-bar-room);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-transparency: reduce) {
+  [data-glass] {
+    background-color: var(--color-menu);
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [aria-current='page'][data-tab],
+  [aria-pressed='true'][data-chip] {
+    border: 2px solid Highlight;
   }
 }
 

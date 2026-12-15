@@ -91,7 +91,9 @@ export const NINE_SCREENS: ScreenState[] = [
     open: async (page, request) => {
       await holdBothRates(page, request)
       await page.goto('/rates')
-      await expect(page.getByRole('table', { name: 'Your dated rates' })).toBeVisible()
+      await expect(
+        page.getByRole('table', { name: 'Your dated rates' }).or(page.getByRole('list', { name: 'Your dated rates' })),
+      ).toBeVisible()
     },
   },
   {

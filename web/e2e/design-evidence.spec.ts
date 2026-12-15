@@ -8,7 +8,7 @@ import { SCREENS } from './worksheet'
 
 const EVIDENCE_DIR =
   process.env.EVIDENCE_DIR ??
-  join(homedir(), '.local/share/orchestrator/evidence/tehlivets-currency-converter-1/screenshots')
+  join(homedir(), '.local/share/orchestrator/evidence/tehlivets-currency-converter/tehlivets-currency-converter-7/1')
 
 for (const screen of SCREENS) {
   test(`the nine design screens are captured at ${screen.viewport.width} px`, async ({ browser, request }) => {

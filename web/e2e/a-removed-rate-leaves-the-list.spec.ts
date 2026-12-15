@@ -11,8 +11,13 @@ for (const screen of SCREENS) {
       await holdInTheBrowser(page, worksheetKey)
 
       await page.goto('/rates')
-      const rateTable = page.getByRole('table', { name: 'Your dated rates' })
-      const rateRows = rateTable.getByRole('row').filter({ has: page.getByRole('cell') })
+      const onAPhone = screen.viewport.width < 768
+      const rateTable = onAPhone
+        ? page.getByRole('list', { name: 'Your dated rates' })
+        : page.getByRole('table', { name: 'Your dated rates' })
+      const rateRows = onAPhone
+        ? rateTable.getByRole('listitem')
+        : rateTable.getByRole('row').filter({ has: page.getByRole('cell') })
       await expect(rateRows).toHaveCount(2)
       await expect(rateRows.filter({ hasText: 'EUR → PLN' })).toContainText('4.2515')
       await expect(rateRows.filter({ hasText: 'PLN → USD' })).toContainText('0.2731')

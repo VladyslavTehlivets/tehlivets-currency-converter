@@ -13,7 +13,7 @@ export function FindingYourRate() {
           <Skeleton className="w-3/5" />
           <Skeleton className="h-30" />
         </Bezel>
-        <Bezel>
+        <Bezel className="max-md:hidden">
           <Skeleton className="w-1/2" />
           <Skeleton className="h-15" />
           <Skeleton className="h-15" />

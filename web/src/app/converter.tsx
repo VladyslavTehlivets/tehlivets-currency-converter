@@ -97,7 +97,9 @@ export function Converter() {
     <>
       <section className="grid items-center gap-11 pt-4 pb-10 md:min-h-142.5 md:grid-cols-[1.02fr_1fr] md:gap-8.75 md:pt-0 md:pb-25 lg:gap-17.5">
         <div className="min-w-0">
-          <Eyebrow>A clear conversion worksheet</Eyebrow>
+          <div className="max-md:hidden">
+            <Eyebrow>A clear conversion worksheet</Eyebrow>
+          </div>
           <h1 className="max-w-[15ch] text-display-lg">
             Every amount. <br />
             A visible path.
@@ -105,7 +107,7 @@ export function Converter() {
           <p className="mt-5.5 max-w-[43ch] text-lead md:mt-6.5">
             Choose an amount and a date. Follow the rate selection and each step through the base currency.
           </p>
-          <div className="mt-7.5 flex flex-wrap items-center gap-2.5 md:gap-3.5">
+          <div className="mt-7.5 flex flex-wrap max-md:hidden items-center gap-2.5 md:gap-3.5">
             <NestedCtaLink tone="secondary" href={RATES_ROUTE}>
               Review your rates
             </NestedCtaLink>

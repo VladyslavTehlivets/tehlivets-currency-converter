@@ -47,7 +47,7 @@ export function ConversionForm({
           {...describedByError('amount', besideField.amount)}
         />
       </FormField>
-      <div className="grid gap-x-5.5 md:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 md:gap-x-5.5">
         <CurrencyField
           fieldId="from"
           label="From"

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
 import { currencyChipsOf, rateBookAfterRemoval, rateBookOf, ratesNaming, type RateBook } from '@/lib/rate-book'
 import { METHOD_ROUTE, RATE_ADD_ROUTE } from '@/lib/routes'
@@ -10,18 +10,31 @@ import { HowToBegin } from '@/components/how-to-begin'
 import { ExampleRatesNotice, Notice } from '@/components/notice'
 import { PageHead } from '@/components/page-head'
 import { RateFeed } from '@/components/rate-feed'
-import { RateTable } from '@/components/rate-table'
+import { RateTable as RateTableView } from '@/components/rate-table'
 import { SectionHead } from '@/components/section-head'
 import { ChoiceChip } from '@/components/ui/choice-chip'
 import { NestedCtaLink } from '@/components/ui/nested-cta'
 import { Skeleton } from '@/components/ui/skeleton'
 
+const RateTable = memo(RateTableView)
+
 function RatesWaiting() {
   return (
     <div role="status" aria-label="Loading your rates">
-      <Skeleton />
-      <Skeleton />
-      <Skeleton />
+      <div className="max-md:hidden">
+        <Bezel>
+          <Skeleton />
+          <Skeleton />
+          <Skeleton />
+        </Bezel>
+      </div>
+      <div className="flex flex-col gap-(--stack-gap) md:hidden">
+        {[0, 1, 2].map((bone) => (
+          <Bezel key={bone}>
+            <Skeleton className="my-2" />
+          </Bezel>
+        ))}
+      </div>
     </div>
   )
 }
@@ -77,6 +90,7 @@ function PhoneRates({
         {countLine(shown.length, rates.length, chosen)}
       </p>
       <RateFeed ref={feedRef} rates={shown} onRemove={onRemove} />
+      <ExampleRatesNotice />
     </div>
   )
 }
@@ -99,12 +113,12 @@ export function YourRates() {
     }
   }, [])
 
-  const remove = async (rate: DatedRate) => {
+  const remove = useCallback(async (rate: DatedRate) => {
     const answer = await removeRate(rate.id)
     setBook((current) => (current?.kind === 'rates' ? rateBookAfterRemoval(current.rates, rate.id, answer) : current))
     const theVisibleList = rateFeed.current?.offsetParent ? rateFeed.current : rateTable.current
     theVisibleList?.focus()
-  }
+  }, [])
 
   if (book?.kind === 'how-to-begin') return <HowToBegin />
 
@@ -115,32 +129,32 @@ export function YourRates() {
         lede="Add dated rates for the directions you need."
         action={<NestedCtaLink href={RATE_ADD_ROUTE}>Add a rate</NestedCtaLink>}
       />
-      <Bezel>
-        {book === null ? <RatesWaiting /> : null}
-        {book?.kind === 'trouble' ? (
-          <Notice tone="trouble" role="alert">
-            {book.message}
-          </Notice>
-        ) : null}
-        {book?.kind === 'rates' ? (
-          <>
-            {book.trouble ? (
-              <Notice tone="trouble" role="alert">
-                {book.trouble}
-              </Notice>
-            ) : null}
+      {book === null ? <RatesWaiting /> : null}
+      {book?.kind === 'trouble' ? (
+        <Notice tone="trouble" role="alert">
+          {book.message}
+        </Notice>
+      ) : null}
+      {book?.kind === 'rates' ? (
+        <>
+          {book.trouble ? (
+            <Notice tone="trouble" role="alert">
+              {book.trouble}
+            </Notice>
+          ) : null}
+          <Bezel className="max-md:hidden">
             <RateTable ref={rateTable} rates={book.rates} onRemove={remove} />
-            <PhoneRates
-              rates={book.rates}
-              chosenCurrency={chosenCurrency}
-              onChoose={setChosenCurrency}
-              feedRef={rateFeed}
-              onRemove={remove}
-            />
             <ExampleRatesNotice />
-          </>
-        ) : null}
-      </Bezel>
+          </Bezel>
+          <PhoneRates
+            rates={book.rates}
+            chosenCurrency={chosenCurrency}
+            onChoose={setChosenCurrency}
+            feedRef={rateFeed}
+            onRemove={remove}
+          />
+        </>
+      ) : null}
       <section className="py-12 md:py-20">
         <SectionHead title="Direction matters." lede="A rate from USD to PLN does not supply the reverse direction." />
         <NestedCtaLink tone="secondary" href={METHOD_ROUTE}>

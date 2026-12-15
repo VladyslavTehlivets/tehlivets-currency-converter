@@ -48,7 +48,7 @@ for (const screen of SCREENS) {
       await expect(legs.first()).toContainText('EUR → PLN')
       await expect(legs.first()).toContainText('2 March 2026 · 12:00')
       await expect(legs.first()).toContainText('4.2515')
-      await expect(page.getByText('Example rates. This result is not a market quote.')).toBeVisible()
+      await expect(page.getByText('Example rates. This result is not a market quote.').filter({ visible: true })).toBeVisible()
     })
   })
 }

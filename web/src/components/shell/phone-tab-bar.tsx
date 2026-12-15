@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { cn } from '@/lib/utils'
-import { sectionOf } from '@/lib/phone-section'
+import { sectionRouteOf } from '@/lib/phone-section'
 import { PRIMARY_LINKS, type SectionMark } from '@/components/shell/primary-links'
 import { reachesAThumb } from '@/components/ui/thumb-reach'
 
@@ -34,21 +34,21 @@ function SectionMarkDrawing({ mark }: { mark: SectionMark }) {
 }
 
 export function PhoneTabBar() {
-  const currentSection = sectionOf(usePathname())
+  const currentSection = sectionRouteOf(usePathname())
   if (PRIMARY_LINKS.length < MINIMUM_SECTIONS_FOR_A_TAB_BAR) return null
 
   return (
     <nav
       aria-label="Sections"
       data-glass
-      className="fixed right-(--tab-bar-inset) bottom-(--tab-bar-bottom) left-(--tab-bar-inset) z-30 flex h-(--tab-bar-height) gap-0 rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
+      className="fixed right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 flex h-(--tab-bar-height) gap-0 rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
     >
       {PRIMARY_LINKS.map((section) => (
         <Link
           key={section.href}
           href={section.href}
           data-tab
-          aria-current={currentSection?.href === section.href ? 'page' : undefined}
+          aria-current={currentSection === section.href ? 'page' : undefined}
           className={cn(
             reachesAThumb,
             'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap text-on-surface transition-transform duration-(--duration-control) ease-spring active:scale-97 aria-[current=page]:bg-primary-container aria-[current=page]:font-semibold aria-[current=page]:text-on-primary-container aria-[current=page]:shadow-highlight focus-visible:outline-offset-[-6px]',

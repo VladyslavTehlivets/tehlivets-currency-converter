@@ -14,7 +14,7 @@ export function ChoiceChip({ chosen, className, ...props }: ChoiceChipProps) {
         reachesAThumb,
         aControlAt.commit,
         'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-[transform,background-color] duration-(--duration-control) ease-spring select-none active:scale-97',
-        chosen ? 'bg-primary text-on-primary' : 'bg-white/60 text-on-surface shadow-cta-quiet',
+        chosen ? 'bg-primary text-on-primary' : 'bg-quiet-fill text-on-surface shadow-cta-quiet',
         className,
       )}
       {...props}

@@ -22,7 +22,7 @@ export function RateFeed({
                 <strong className="font-semibold">
                   {rate.from} → {rate.to}
                 </strong>
-                <p className="mt-1 font-body text-headline-lg tracking-normal tabular-nums wrap-anywhere text-on-surface">{rate.rate}</p>
+                <p className="mt-1 font-body text-headline-lg font-semibold tracking-normal tabular-nums wrap-anywhere text-on-surface">{rate.rate}</p>
                 <p className="mt-1 text-caption">{shortMoment(rate.ratedAt)}</p>
               </div>
               <Button

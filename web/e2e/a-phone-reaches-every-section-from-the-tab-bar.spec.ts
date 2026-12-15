@@ -26,6 +26,13 @@ test.describe('a phone', () => {
     }
   })
 
+  test('every tab label is 12px', async ({ page }) => {
+    await page.goto('/')
+    for (const tab of await tabBarOn(page).getByRole('link').all()) {
+      await expect(tab).toHaveCSS('font-size', '12px')
+    }
+  })
+
   test('no tab is current on sign-in', async ({ page }) => {
     await page.goto('/sign-in')
     await expect(tabBarOn(page)).toBeVisible()

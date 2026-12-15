@@ -36,6 +36,7 @@
   --color-placeholder: #e5e8df;
   --color-rule: #d4d8d077;
   --color-glass: #ffffffa8;
+  --color-quiet-fill: #fff9;
   --color-menu: #faf9f3fa;
   --color-provider-door: #ffffff;
   --color-provider-door-edge: #747775;
@@ -160,7 +161,10 @@
     --header-top: max(8px, env(safe-area-inset-top));
     --header-height: 56px;
     --tab-bar-height: 70px;
-    --tab-bar-inset: max(32px, env(safe-area-inset-left));
+    --phone-gutter-left: max(18px, env(safe-area-inset-left));
+    --phone-gutter-right: max(18px, env(safe-area-inset-right));
+    --tab-bar-inset-left: max(32px, env(safe-area-inset-left));
+    --tab-bar-inset-right: max(32px, env(safe-area-inset-right));
     --tab-bar-bottom: max(16px, env(safe-area-inset-bottom));
     --tab-pill-inset: 3px;
     --mark-size: 20px;

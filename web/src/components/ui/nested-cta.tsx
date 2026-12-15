@@ -10,7 +10,7 @@ const nestedCtaVariants = cva(
     variants: {
       tone: {
         primary: "bg-primary text-on-primary shadow-cta",
-        secondary: "bg-white/60 text-on-surface shadow-cta-quiet",
+        secondary: "bg-quiet-fill text-on-surface shadow-cta-quiet",
       },
     },
     defaultVariants: { tone: "primary" },

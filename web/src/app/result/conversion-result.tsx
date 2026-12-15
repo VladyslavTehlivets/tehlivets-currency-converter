@@ -12,7 +12,7 @@ import { FindingYourRate } from '@/components/finding-your-rate'
 import { HowToBegin } from '@/components/how-to-begin'
 import { MissingRate } from '@/components/missing-rate'
 import { Notice } from '@/components/notice'
-import { PageHead } from '@/components/page-head'
+import { CardHeadOnPhone, PageHead } from '@/components/page-head'
 import { Button } from '@/components/ui/button'
 import { NestedCtaLink } from '@/components/ui/nested-cta'
 
@@ -56,16 +56,17 @@ export function ConversionResult() {
     case 'trouble':
       return (
         <>
-          <PageHead title="No result yet." lede="Your amount stays here." />
+          <PageHead title="No result yet." lede="Your amount stays here." insideCardOnPhone />
           <Bezel fullScreenOnPhone>
+            <CardHeadOnPhone title="No result yet." lede="Your amount stays here." />
             <Notice tone="trouble" role="alert">
               {outcome.message}
             </Notice>
-            <div className="flex flex-wrap gap-3.5">
-              <Button size="commit" onClick={() => setAttempt((tried) => tried + 1)}>
+            <div className="mt-auto flex flex-col gap-3.5 md:flex-row md:flex-wrap">
+              <Button className="max-md:w-full" size="commit" onClick={() => setAttempt((tried) => tried + 1)}>
                 Try again
               </Button>
-              <NestedCtaLink tone="secondary" href={converterHref(request)}>
+              <NestedCtaLink className="max-md:w-full" tone="secondary" href={converterHref(request)}>
                 Change the conversion
               </NestedCtaLink>
             </div>

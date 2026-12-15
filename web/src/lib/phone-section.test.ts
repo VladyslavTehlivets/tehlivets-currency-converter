@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest'
 
-import { sectionOf } from '@/lib/phone-section'
+import { sectionRouteOf } from '@/lib/phone-section'
 
 describe('the section that owns a route', () => {
   it('the converter and the result belong to Convert', () => {
-    expect(sectionOf('/')?.label).toBe('Convert')
-    expect(sectionOf('/result')?.label).toBe('Convert')
-    expect(sectionOf('/result/')?.label).toBe('Convert')
+    expect(sectionRouteOf('/')).toBe('/')
+    expect(sectionRouteOf('/result')).toBe('/')
+    expect(sectionRouteOf('/result/')).toBe('/')
   })
 
   it('the rates and adding a rate belong to Rates', () => {
-    expect(sectionOf('/rates')?.label).toBe('Rates')
-    expect(sectionOf('/rates/new')?.label).toBe('Rates')
+    expect(sectionRouteOf('/rates')).toBe('/rates')
+    expect(sectionRouteOf('/rates/new')).toBe('/rates')
   })
 
   it('the method belongs to How it works', () => {
-    expect(sectionOf('/how-it-works')?.label).toBe('How it works')
+    expect(sectionRouteOf('/how-it-works')).toBe('/how-it-works')
   })
 
   it('sign-in and an unknown route belong to no section', () => {
-    expect(sectionOf('/sign-in')).toBeUndefined()
-    expect(sectionOf('/nowhere')).toBeUndefined()
+    expect(sectionRouteOf('/sign-in')).toBeUndefined()
+    expect(sectionRouteOf('/nowhere')).toBeUndefined()
   })
 })

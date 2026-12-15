@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SkipLink target={MAIN_CONTENT}>Skip to content</SkipLink>
         <ColourMesh />
-        <div className="mx-auto max-w-290 px-4.5 pt-4 pb-(--tab-bar-room) md:px-7 md:pt-6 md:pb-16 lg:px-11">
+        <div className="mx-auto max-w-290 max-md:pr-(--phone-gutter-right) max-md:pl-(--phone-gutter-left) pt-4 pb-(--tab-bar-room) md:px-7 md:pt-6 md:pb-16 lg:px-11">
           <SiteHeader />
           <main id={MAIN_CONTENT} tabIndex={-1} className="focus-visible:outline-none">
             {children}

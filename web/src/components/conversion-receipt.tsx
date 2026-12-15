@@ -4,12 +4,37 @@ import type { ConversionReceipt } from '@/lib/worksheet-api'
 import { Bezel } from '@/components/bezel'
 import { Eyebrow } from '@/components/eyebrow'
 import { ExampleRatesNotice } from '@/components/notice'
-import { PageHead } from '@/components/page-head'
+import { CardHeadOnPhone, PageHead } from '@/components/page-head'
 import { NestedCtaLink } from '@/components/ui/nested-cta'
 
 function pathOf(receipt: ConversionReceipt): string[] {
   const source = receipt.legs[0]?.from ?? ''
   return [`${receipt.amount} ${source}`, ...receipt.legs.map((leg) => `${leg.amountOut} ${leg.to}`)]
+}
+
+function SelectedRates({ receipt }: { receipt: ConversionReceipt }) {
+  return (
+    <>
+      <h2 className="text-title">The selected rates</h2>
+      <ul aria-label="Selected rates">
+        {receipt.legs.map((leg) => (
+          <li
+            key={`${leg.from}-${leg.to}`}
+            className="flex items-center justify-between gap-2.5 border-b border-rule py-4.5 last:border-b-0 md:gap-4.5"
+          >
+            <div>
+              <strong className="font-semibold">
+                {leg.from} → {leg.to}
+              </strong>
+              <p className="mt-1.25 text-caption">{longMoment(leg.ratedAt)}</p>
+            </div>
+            <span className="min-w-0 tabular-nums wrap-anywhere">{leg.rate}</span>
+          </li>
+        ))}
+      </ul>
+      <ExampleRatesNotice />
+    </>
+  )
 }
 
 export function ConversionReceiptView({
@@ -27,10 +52,12 @@ export function ConversionReceiptView({
       <PageHead
         title="Here is how the amount moves."
         lede="Your conversion, step by step."
+        insideCardOnPhone
         action={<NestedCtaLink href={anotherConversionHref}>Another conversion</NestedCtaLink>}
       />
       <div className="grid gap-5.5 md:grid-cols-[1.45fr_1fr]">
         <Bezel fullScreenOnPhone>
+          <CardHeadOnPhone title="Here is how the amount moves." lede="Your conversion, step by step." />
           <Eyebrow>Converted amount</Eyebrow>
           <div className="font-display text-metric tabular-nums wrap-anywhere">
             {receipt.result} <small className="font-body text-unit tracking-normal">{target}</small>
@@ -50,26 +77,20 @@ export function ConversionReceiptView({
               </li>
             ))}
           </ol>
+          <div className="md:hidden">
+            <SelectedRates receipt={receipt} />
+          </div>
+          <div className="mt-auto flex flex-col gap-3 pt-5 md:hidden">
+            <NestedCtaLink className="w-full" href={anotherConversionHref}>
+              Another conversion
+            </NestedCtaLink>
+            <NestedCtaLink className="w-full" tone="secondary" href={RATES_ROUTE}>
+              Review rates
+            </NestedCtaLink>
+          </div>
         </Bezel>
-        <Bezel>
-          <h2 className="text-title">The selected rates</h2>
-          <ul aria-label="Selected rates">
-            {receipt.legs.map((leg) => (
-              <li
-                key={`${leg.from}-${leg.to}`}
-                className="flex items-center justify-between gap-2.5 border-b border-rule py-4.5 last:border-b-0 md:gap-4.5"
-              >
-                <div>
-                  <strong className="font-semibold">
-                    {leg.from} → {leg.to}
-                  </strong>
-                  <p className="mt-1.25 text-caption">{longMoment(leg.ratedAt)}</p>
-                </div>
-                <span className="min-w-0 tabular-nums wrap-anywhere">{leg.rate}</span>
-              </li>
-            ))}
-          </ul>
-          <ExampleRatesNotice />
+        <Bezel className="max-md:hidden">
+          <SelectedRates receipt={receipt} />
           <NestedCtaLink tone="secondary" href={RATES_ROUTE}>
             Review rates
           </NestedCtaLink>

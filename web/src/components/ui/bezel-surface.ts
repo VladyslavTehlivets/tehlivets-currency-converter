@@ -8,4 +8,4 @@ export const entersOnArrival = "animate-enter"
 
 export const fillsAPhoneScreen = "max-md:flex max-md:min-h-(--full-screen-card) max-md:flex-col"
 
-export const coreFillsItsBezel = "max-md:flex-1"
+export const coreFillsItsBezel = "max-md:flex max-md:flex-1 max-md:flex-col"

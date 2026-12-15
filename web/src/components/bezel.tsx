@@ -8,7 +8,7 @@ export function Bezel({
   ...props
 }: React.ComponentProps<'div'> & { fullScreenOnPhone?: boolean }) {
   return (
-    <div className={cn(outerBezel, entersOnArrival, fullScreenOnPhone && fillsAPhoneScreen, className)} {...props}>
+    <div data-full-screen-card={fullScreenOnPhone || undefined} className={cn(outerBezel, entersOnArrival, fullScreenOnPhone && fillsAPhoneScreen, className)} {...props}>
       <div className={cn(innerCore, fullScreenOnPhone && coreFillsItsBezel)}>{children}</div>
     </div>
   )

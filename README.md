@@ -8,7 +8,7 @@ Currency Converter turns an amount into another currency with dated rates that y
 |---|---|
 | `conversion/` | Java library. Nearest dated rate, PLN routing, exact decimal legs, missing-rate errors. |
 | `worksheet-api/` | Java API `/v1`. Worksheets, dated rates, conversions, Postgres storage. See [docs/api.md](docs/api.md). |
-| `web/` | Next.js static export in Soft Family R6. Nine views. Served by the API process. |
+| `web/` | Next.js static export in Soft Family R6. Nine views. Phone shell below 768px. Served by the API process. |
 
 Decisions are in [docs/adr](docs/adr). The screen record is in [docs/design-coverage.md](docs/design-coverage.md).
 
@@ -26,6 +26,8 @@ flowchart LR
     UC --> P[(Worksheets port)]
     DB[(Postgres)] -.implements.-> P
 ```
+
+Below 768px the web client shows a glass top header and a glass bottom tab bar. The tab bar has three tabs: Convert, Rates, and How it works. Rates and the result show as feed cards and filter chips. From 768px the desktop header stays unchanged. See [ADR 0010](docs/adr/0010-the-phone-shell-is-a-glass-header-and-a-tab-bar-of-three-sections.md).
 
 See [docs/api.md](docs/api.md) for the contract and [docs/adr](docs/adr) for decisions.
 

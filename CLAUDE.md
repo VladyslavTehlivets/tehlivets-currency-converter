@@ -8,7 +8,7 @@ Currency Converter turns an amount into another currency with dated rates that y
 |---|---|
 | `conversion/` | Java library. Nearest dated rate, PLN routing, exact decimal legs, missing-rate errors. |
 | `worksheet-api/` | Java API `/v1`. Worksheets, dated rates, conversions, Postgres storage. |
-| `web/` | Next.js static export in Soft Family R6. Nine views. Served by the API process. |
+| `web/` | Next.js static export in Soft Family R6. Nine views. Phone shell below 768px. Served by the API process. |
 
 ## Build and test
 
@@ -38,6 +38,7 @@ Run `docker compose up -d --build --wait`. It serves `http://10.13.13.4:7070` (A
 - Compact Simplified Technical English for all documents (ADR-037).
 - Do not hand-edit `docs/architecture.md`. It is generated.
 - API contract lives in `docs/api.md`. Keep it current.
+- The phone shell reads `PRIMARY_LINKS`. Keep touch targets at 44px or more and add no sideways scroll at 360px (ADR 0010).
 - The web client calls the API only through `web/src/lib/worksheet-api.ts`.
 
 ## Architecture

@@ -51,7 +51,7 @@ export function PhoneTabBar() {
           aria-current={currentSection === section.href ? 'page' : undefined}
           className={cn(
             reachesAThumb,
-            'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap text-on-surface transition-transform duration-(--duration-control) ease-spring active:scale-97 aria-[current=page]:bg-primary-container aria-[current=page]:font-semibold aria-[current=page]:text-on-primary-container aria-[current=page]:shadow-highlight focus-visible:outline-offset-[-6px]',
+            'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap text-on-surface transition-transform duration-(--duration-control) ease-spring motion-safe:active:scale-97 aria-[current=page]:bg-primary-container aria-[current=page]:font-semibold aria-[current=page]:text-on-primary-container aria-[current=page]:shadow-highlight focus-visible:outline-offset-[-6px]',
           )}
         >
           <SectionMarkDrawing mark={section.mark} />

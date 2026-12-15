@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { EUR_TO_PLN, holdInTheBrowser, plantWorksheet, PLN_TO_USD } from './worksheet'
 
@@ -10,6 +10,11 @@ const PILL_INSET_PX = 3
 const BAR_EDGE_PX = 1
 
 const tabBarOn = (page: Page) => page.getByRole('navigation', { name: 'Sections' })
+
+async function pressAndHold(page: Page, control: Locator) {
+  await control.hover()
+  await page.mouse.down()
+}
 
 test.describe('a phone', () => {
   test.use({ viewport: PHONE })
@@ -32,6 +37,16 @@ test.describe('a phone', () => {
       await expect(tab).toHaveCSS('font-size', '12px')
     }
   })
+
+  for (const [preference, pressedScale] of [['no-preference', '0.97'], ['reduce', 'none']] as const) {
+    test(`a pressed tab scales only with motion allowed, motion ${preference}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: preference })
+      await page.goto('/')
+      const rates = tabBarOn(page).getByRole('link', { name: 'Rates' })
+      await pressAndHold(page, rates)
+      await expect(rates).toHaveCSS('scale', pressedScale)
+    })
+  }
 
   test('no tab is current on sign-in', async ({ page }) => {
     await page.goto('/sign-in')

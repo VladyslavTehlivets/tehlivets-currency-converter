@@ -49,7 +49,7 @@ function RateChips({
   onChoose: (currency: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="Show rates that name" className="-mx-1.75 mb-4 flex gap-2 overflow-x-auto px-1.75">
+    <div role="group" aria-label="Show rates that name" className="-mx-1.75 -mt-1.75 mb-2.25 flex gap-2 overflow-x-auto p-1.75">
       <ChoiceChip chosen={chosen === null} onClick={() => onChoose(null)}>
         All
       </ChoiceChip>

@@ -159,12 +159,12 @@
     --glass-blur: 24px;
     --stack-gap: 12px;
     --header-top: max(8px, env(safe-area-inset-top));
-    --header-height: 56px;
-    --tab-bar-height: 70px;
+    --header-height: 60px;
+    --tab-bar-height: 52px;
     --phone-gutter-left: max(18px, env(safe-area-inset-left));
     --phone-gutter-right: max(18px, env(safe-area-inset-right));
-    --tab-bar-inset-left: max(32px, env(safe-area-inset-left));
-    --tab-bar-inset-right: max(32px, env(safe-area-inset-right));
+    --tab-bar-inset-left: max(34px, env(safe-area-inset-left));
+    --tab-bar-inset-right: max(34px, env(safe-area-inset-right));
     --tab-bar-bottom: max(16px, env(safe-area-inset-bottom));
     --tab-pill-inset: 3px;
     --mark-size: 20px;

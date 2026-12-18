@@ -86,6 +86,16 @@ test.describe('a phone', () => {
     expect(surface.shadow).not.toBe('none')
   })
 
+  test('the tab bar is a floating island smaller than the header', async ({ page }) => {
+    await page.goto('/how-it-works')
+    const header = await page.getByRole('banner').boundingBox()
+    const bar = await tabBarOn(page).boundingBox()
+    expect(header!.height).toBe(60)
+    expect(bar!.height).toBe(52)
+    expect(header!.width - bar!.width).toBeGreaterThanOrEqual(32)
+    expect(PHONE.height - (bar!.y + bar!.height)).toBe(16)
+  })
+
   test('the tab bar never covers the footer', async ({ page }) => {
     await page.goto('/how-it-works')
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

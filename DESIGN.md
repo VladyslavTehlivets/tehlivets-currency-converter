@@ -148,8 +148,8 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 | `stack-gap` | 12px | Space between the header and the first card, and between feed cards. |
 | `header-top` | `max(8px, env(safe-area-inset-top))` | Keeps the header below the status bar. |
 | `header-height` | 60px | Holds the 44px brand link. |
-| `tab-bar-height` | 52px | The refd reference bar. |
-| `tab-bar-inset` | 34px from each side, or the safe-area inset when larger | The refd reference bar. |
+| `tab-bar-height` | 52px | Tall enough for a 44px touch target plus the 3px `tab-pill-inset` on each side. |
+| `tab-bar-inset` | 34px from each side, or the safe-area inset when larger | The bar is a floating island. 34px is the 18px `phone-gutter` plus 16px, so the island is 32px narrower than the header. |
 | `tab-bar-bottom` | `max(16px, env(safe-area-inset-bottom))` | Keeps the bar above the home indicator. |
 | `tab-pill-inset` | 3px | The current-tab pill sits inside the bar on every side. |
 | `mark-size` | 20px | A section mark reads above a 12px label. |

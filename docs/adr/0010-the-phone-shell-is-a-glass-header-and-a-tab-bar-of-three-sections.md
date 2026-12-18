@@ -24,11 +24,11 @@ Choose (a).
 - Below 768px the shell shows a sticky glass header and a fixed glass tab bar. At 768px and wider nothing changes.
 - The tab bar reads `PRIMARY_LINKS`. It has no `More` tab, because no fourth destination exists.
 - A pure function maps a route to its section. `/result` belongs to Convert. `/rates/new` belongs to Rates. `/sign-in` belongs to no section.
-- The bar is a full pill, 70px high, 32px from each side, and `max(16px, safe-area-inset-bottom)` from the bottom.
+- The bar is a full pill, 52px high, 34px from each side, and `max(16px, safe-area-inset-bottom)` from the bottom.
 - The active tab is a pill inset 3px on every side, in `primary-container`. Each tab is at least 44px wide and high.
 - Glass is the existing `glass` token with a backdrop blur and `shadow-island`. No new colour.
 - The page adds `viewport-fit=cover`, so `env(safe-area-inset-*)` is not zero on iOS.
-- The shell adds bottom room of `70px + max(16px, safe-area-inset-bottom) + 18px`, so the bar never covers the footer.
+- The shell adds bottom room of `52px + max(16px, safe-area-inset-bottom) + 18px`, so the bar never covers the footer.
 - The `Menu` button and its drop-down menu leave the phone header.
 - Movement of the pill is `motion-safe` only.
 

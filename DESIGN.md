@@ -147,9 +147,9 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 | `phone-gutter` | `max(18px, env(safe-area-inset-left))`, the same at the right | Keeps content out of a landscape notch. |
 | `stack-gap` | 12px | Space between the header and the first card, and between feed cards. |
 | `header-top` | `max(8px, env(safe-area-inset-top))` | Keeps the header below the status bar. |
-| `header-height` | 56px | Holds the 44px brand link. |
-| `tab-bar-height` | 70px | The refd reference bar. |
-| `tab-bar-inset` | 32px from each side, or the safe-area inset when larger | The refd reference bar. |
+| `header-height` | 60px | Holds the 44px brand link. |
+| `tab-bar-height` | 52px | The refd reference bar. |
+| `tab-bar-inset` | 34px from each side, or the safe-area inset when larger | The refd reference bar. |
 | `tab-bar-bottom` | `max(16px, env(safe-area-inset-bottom))` | Keeps the bar above the home indicator. |
 | `tab-pill-inset` | 3px | The current-tab pill sits inside the bar on every side. |
 | `mark-size` | 20px | A section mark reads above a 12px label. |

@@ -41,7 +41,7 @@ export function PhoneTabBar() {
     <nav
       aria-label="Sections"
       data-glass
-      className="fixed right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 flex h-(--tab-bar-height) gap-0 rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
+      className="fixed mx-auto max-w-(--tab-bar-max) right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 flex h-(--tab-bar-height) gap-0 rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
     >
       {PRIMARY_LINKS.map((section) => (
         <Link

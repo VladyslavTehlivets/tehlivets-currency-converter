@@ -1,10 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 import { sectionRouteOf } from '@/lib/phone-section'
+import { createTabBarLens, type LensView, type PointerSample, type TabBarLens } from '@/lib/tab-bar-lens'
+import { keyTarget } from '@/lib/tab-bar-motion'
 import { PRIMARY_LINKS, type SectionMark } from '@/components/shell/primary-links'
 import { reachesAThumb } from '@/components/ui/thumb-reach'
 
@@ -33,31 +36,208 @@ function SectionMarkDrawing({ mark }: { mark: SectionMark }) {
   )
 }
 
+const TAB_FACE =
+  'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine font-medium whitespace-nowrap transition-transform duration-(--duration-control) ease-spring'
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const sampleOf = (event: PointerEvent | React.PointerEvent): PointerSample => ({
+  pointerId: event.pointerId,
+  isPrimary: event.isPrimary,
+  pointerType: event.pointerType,
+  button: event.button,
+  buttons: event.buttons,
+  clientX: event.clientX,
+  clientY: event.clientY,
+  timeStamp: event.timeStamp,
+  ctrlKey: event.ctrlKey,
+  metaKey: event.metaKey,
+  shiftKey: event.shiftKey,
+  altKey: event.altKey,
+})
+
+const tabUnder = (target: EventTarget | null) => {
+  const anchor = target instanceof Element ? target.closest<HTMLElement>('a[data-i]') : null
+  return anchor ? Number(anchor.dataset.i) : null
+}
+
+/**
+ * The phone tab bar: a glass lens slides under the open tab on a spring (Lucent tab bar spec v3).
+ * A press lifts it, a drag carries it across the tabs with a rubber band at the ends, speed stretches it,
+ * and the accent copy of each tab shows through as far as the lens covers it. Tabs stay plain links.
+ * The state machine lives in tab-bar-lens.ts; this component only wires the DOM to it.
+ */
 export function PhoneTabBar() {
-  const currentSection = sectionRouteOf(usePathname())
-  if (PRIMARY_LINKS.length < MINIMUM_SECTIONS_FOR_A_TAB_BAR) return null
+  const router = useRouter()
+  const index = PRIMARY_LINKS.findIndex((link) => link.href === sectionRouteOf(usePathname()))
+  const count = PRIMARY_LINKS.length
+
+  const rowRef = useRef<HTMLDivElement>(null)
+  const lensRef = useRef<HTMLSpanElement>(null)
+  const tintRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const indexRef = useRef(index)
+  const seeded = useRef(index)
+  const controller = useRef<TabBarLens | null>(null)
+  const [pressed, setPressed] = useState<number | null>(null)
+
+  controller.current ??= createTabBarLens(
+    {
+      cells: count,
+      frame: (callback) => requestAnimationFrame(callback),
+      cancelFrame: (id) => cancelAnimationFrame(id),
+      later: (callback, ms) => window.setTimeout(callback, ms),
+      cancelLater: (id) => window.clearTimeout(id),
+      reducedMotion,
+      vibrate: (ms) => {
+        try {
+          navigator.vibrate?.(ms)
+        } catch {
+          return
+        }
+      },
+      bar: () => {
+        const box = rowRef.current?.getBoundingClientRect()
+        return { top: box?.top ?? 0, width: box?.width ?? 0 }
+      },
+      paint: (view: LensView) => {
+        const lens = lensRef.current
+        if (!lens) return
+        lens.style.transform = view.transform
+        lens.style.opacity = view.visible ? '1' : '0'
+        tintRefs.current.forEach((tint, cell) => {
+          if (tint) tint.style.opacity = String(view.tints[cell] ?? 0)
+        })
+      },
+      press: setPressed,
+      go: (cell) => router.push(PRIMARY_LINKS[cell]!.href),
+    },
+    index,
+  )
+
+  useLayoutEffect(() => {
+    indexRef.current = index
+    controller.current?.setSection(index)
+  }, [index])
+
+  useEffect(() => {
+    const lens = controller.current
+    if (!lens) return
+    lens.repaint()
+    const onMove = (event: PointerEvent) => lens.move(sampleOf(event))
+    const onUp = (event: PointerEvent) =>
+      lens.up(sampleOf(event), tabUnder(document.elementFromPoint(event.clientX, event.clientY)))
+    const onCancel = (event: PointerEvent) => lens.cancel(event)
+    const onLost = (event: PointerEvent) => lens.cancel(event)
+    const onGone = (event: Event) => lens.abort(event.timeStamp)
+    const onHidden = (event: Event) => {
+      if (document.hidden) lens.abort(event.timeStamp)
+    }
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) lens.reset(indexRef.current)
+    }
+    const onResize = () => lens.repaint()
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
+    window.addEventListener('lostpointercapture', onLost)
+    window.addEventListener('blur', onGone)
+    window.addEventListener('pagehide', onGone)
+    window.addEventListener('pageshow', onShow)
+    window.addEventListener('resize', onResize)
+    document.addEventListener('visibilitychange', onHidden)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onCancel)
+      window.removeEventListener('lostpointercapture', onLost)
+      window.removeEventListener('blur', onGone)
+      window.removeEventListener('pagehide', onGone)
+      window.removeEventListener('pageshow', onShow)
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('visibilitychange', onHidden)
+      lens.dispose()
+    }
+  }, [])
+
+  if (count < MINIMUM_SECTIONS_FOR_A_TAB_BAR) return null
+
+  const onPointerDown = (event: React.PointerEvent) => controller.current?.down(sampleOf(event), tabUnder(event.target))
+
+  const onClick = (event: React.MouseEvent) => {
+    if (controller.current?.blocksClick(event)) event.preventDefault()
+  }
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const from = tabUnder(event.target)
+    if (from === null) return
+    const to = keyTarget(event.key, from, count, event)
+    if (to === null) return
+    event.preventDefault()
+    if (to === from) return
+    rowRef.current?.querySelectorAll<HTMLElement>('a[data-i]')[to]?.focus()
+    router.push(PRIMARY_LINKS[to]!.href)
+  }
 
   return (
     <nav
       aria-label="Sections"
       data-glass
-      className="fixed right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 flex h-(--tab-bar-height) gap-0 rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
+      className="fixed right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 h-(--tab-bar-height) rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
     >
-      {PRIMARY_LINKS.map((section) => (
-        <Link
-          key={section.href}
-          href={section.href}
-          data-tab
-          aria-current={currentSection === section.href ? 'page' : undefined}
-          className={cn(
-            reachesAThumb,
-            'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap text-on-surface transition-transform duration-(--duration-control) ease-spring motion-safe:active:scale-97 aria-[current=page]:bg-primary-container aria-[current=page]:font-semibold aria-[current=page]:text-on-primary-container aria-[current=page]:shadow-highlight focus-visible:outline-offset-[-6px]',
-          )}
-        >
-          <SectionMarkDrawing mark={section.mark} />
-          {section.label}
-        </Link>
-      ))}
+      <div
+        ref={rowRef}
+        data-slot="phone-tab-row"
+        className="relative flex h-full touch-pan-y select-none"
+        onPointerDown={onPointerDown}
+        onKeyDown={onKeyDown}
+      >
+        <span
+          ref={lensRef}
+          aria-hidden="true"
+          data-slot="phone-tab-lens"
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-highlight will-change-transform"
+          style={{
+            width: `${100 / count}%`,
+            transform: `translateX(${Math.max(0, seeded.current) * 100}%)`,
+            opacity: seeded.current >= 0 ? 1 : 0,
+          }}
+        />
+        {PRIMARY_LINKS.map((section, at) => (
+          <Link
+            key={section.href}
+            href={section.href}
+            data-tab
+            data-i={at}
+            draggable={false}
+            aria-current={index === at ? 'page' : undefined}
+            onClick={onClick}
+            className={cn(
+              reachesAThumb,
+              TAB_FACE,
+              'text-on-surface focus-visible:outline-offset-[-6px] [-webkit-touch-callout:none]',
+              pressed === at && 'motion-safe:scale-106',
+            )}
+          >
+            <SectionMarkDrawing mark={section.mark} />
+            {section.label}
+          </Link>
+        ))}
+        <div aria-hidden="true" data-slot="phone-tab-tint" className="pointer-events-none absolute inset-0 flex">
+          {PRIMARY_LINKS.map((section, at) => (
+            <span
+              key={section.href}
+              ref={(el) => {
+                tintRefs.current[at] = el
+              }}
+              className={cn(TAB_FACE, 'text-on-primary-container', pressed === at && 'motion-safe:scale-106')}
+              style={{ opacity: at === seeded.current ? 1 : 0 }}
+            >
+              <SectionMarkDrawing mark={section.mark} />
+              {section.label}
+            </span>
+          ))}
+        </div>
+      </div>
     </nav>
   )
 }

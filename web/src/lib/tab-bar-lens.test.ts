@@ -557,11 +557,30 @@ describe('the frame loop', () => {
     expect(h.pendingFrames()).toBe(0)
   })
 
-  test('keeps running while a finger holds the bar', () => {
+  test('idles while a finger rests on the bar, and wakes when it moves', () => {
     const h = harness({ section: 0 })
     press(h, 1)
     settle(h)
+    expect(h.pendingFrames()).toBe(0)
+    h.lens.move(touch({ clientX: centreOf(1) + 20, timeStamp: h.now() }))
+    h.lens.move(touch({ clientX: centreOf(1) + 40, timeStamp: h.now() }))
     expect(h.pendingFrames()).toBe(1)
+    h.advance(500)
+    expect(h.pendingFrames()).toBe(0)
+    expect(shownCell(h)).toBeCloseTo(1 + 40 / CELL_PX, 1)
+  })
+
+  test('a resting finger that moves again after the loop idled still drags the lens and lands', () => {
+    const h = harness({ section: 0 })
+    press(h, 0)
+    dragTo(h, 0, centreOf(1))
+    h.advance(800)
+    expect(h.pendingFrames()).toBe(0)
+    dragTo(h, 1, centreOf(2))
+    h.advance(400)
+    release(h, 2)
+    settle(h)
+    expect(h.log.went).toEqual([2])
   })
 
   test('dispose stops the frames and the timers', () => {

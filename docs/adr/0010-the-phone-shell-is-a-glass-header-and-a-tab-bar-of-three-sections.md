@@ -30,7 +30,7 @@ Choose (a).
 - The page adds `viewport-fit=cover`, so `env(safe-area-inset-*)` is not zero on iOS.
 - The shell adds bottom room of `52px + max(16px, safe-area-inset-bottom) + 18px`, so the bar never covers the footer.
 - The `Menu` button and its drop-down menu leave the phone header.
-- Movement of the pill is `motion-safe` only.
+- Movement of the pill is `motion-safe` only. Superseded in part by ADR 0011: the pill is now a lens that slides on springs.
 
 ## Deciding factor
 

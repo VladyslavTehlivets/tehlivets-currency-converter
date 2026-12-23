@@ -126,7 +126,7 @@ export function createTabBarLens(env: TabBarEnv, firstSection: number) {
     if (drag && following && !drag.locked && Math.abs(lens.spring.x - lens.target) < LOCK_DISTANCE) drag.locked = true
     paint()
     const settled = atRest(lens.spring, lens.target) && atRest(lens.lift, lens.liftTarget)
-    if (settled && !drag) {
+    if (settled) {
       lastFrameAt = 0
       return
     }

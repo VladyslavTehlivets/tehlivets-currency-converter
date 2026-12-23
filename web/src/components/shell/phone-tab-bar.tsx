@@ -195,7 +195,7 @@ export function PhoneTabBar() {
           ref={lensRef}
           aria-hidden="true"
           data-slot="phone-tab-lens"
-          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-highlight will-change-transform"
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-[inset_0_1px_0_rgb(255_255_255/0.85),0_0_0_1px_rgb(28_98_71/0.16),0_2px_6px_rgb(27_29_26/0.08)] will-change-transform"
           style={{
             width: `${100 / count}%`,
             transform: `translateX(${Math.max(0, seeded.current) * 100}%)`,

@@ -1,4 +1,4 @@
-# 0011 · The phone chrome follows the family island rule
+# 0012 · The phone chrome follows the family island rule
 
 Status: accepted · 2026-12-22 · item tehlivets-currency-converter-9 · author: architect role
 

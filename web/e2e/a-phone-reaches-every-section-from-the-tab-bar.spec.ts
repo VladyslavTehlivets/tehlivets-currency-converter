@@ -38,7 +38,7 @@ test.describe('a phone', () => {
     }
   })
 
-  for (const [preference, pressedScale] of [['no-preference', '0.97'], ['reduce', 'none']] as const) {
+  for (const [preference, pressedScale] of [['no-preference', '1.06'], ['reduce', 'none']] as const) {
     test(`a pressed tab scales only with motion allowed, motion ${preference}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: preference })
       await page.goto('/')

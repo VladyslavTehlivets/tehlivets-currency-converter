@@ -123,7 +123,7 @@ Use phone radii 33px and 27px. Use 17px inputs and full-radius CTAs.
 Existing detail radii remain named: `xs: 10px`, `note: 18px`, `node: 20px`, `menu: 25px`, and `orb: 28px`.
 Use `ease-spring: cubic-bezier(0.22, 1, 0.36, 1)`.
 Use entry duration 850ms, control duration 450ms, and glyph duration 500ms.
-Entry moves 20px. Hover glyph movement is 2px. Press scale is 0.97.
+Entry moves 20px. Hover glyph movement is 2px. Press scale is 0.97. A pressed phone tab swells to 1.06 instead, and the tab-bar lens lifts to 1.06.
 Disable transitions, entry movement, skeleton pulsing, and smooth scrolling for reduced motion.
 
 ## Components
@@ -138,7 +138,7 @@ Use named primitive styles for every button and button-like link.
 ## Phone shell
 
 Reason: ADR 0010 gives phones a glass header and a tab bar of three sections.
-ADR 0011 maps the measures to the family rule `visual-design/phone-floating-island-nav`.
+ADR 0012 maps the measures to the family rule `visual-design/phone-floating-island-nav`.
 These measures apply below 768px only. From 768px the shell does not change.
 The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `primary-container`.
 
@@ -160,12 +160,13 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 
 - Glass: `glass` fill, `glass-blur`, `shadow-island`, and a 1px `rule` edge.
 - With `prefers-reduced-transparency`, glass uses `menu` and no blur.
-- Current tab: a `primary-container` pill with `shadow-highlight`. The label is `on-primary-container` at weight 600.
-- Other tabs: `on-surface` at weight 400. A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
+- Lens: a `primary-container` pill with a white inset top highlight, a 1px ring of `on-primary-container` at 16%, and a faint 2px/6px shadow (Open Design pass, Soft Family) that slides under the open tab on unit-mass springs (ADR 0011). A press lifts it to 1.06. A drag carries it with a rubber band of 15% of a cell at the ends, and speed stretches it up to +14% wide and -7% tall. A page of no tab shows no lens.
+- Accent copy: a second copy of each tab in `on-primary-container` shows through as far as the lens covers it, so the label colour follows the lens. Both copies use weight 500.
+- Other tabs: `on-surface` at weight 500. A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
 - Chosen chip: `primary` fill and `on-primary` text. Other chips: `quiet-fill` and `shadow-cta-quiet`.
 - With `forced-colors`, the current tab and the chosen chip get a 2px `Highlight` border.
 - `scroll-padding-top` and `scroll-padding-bottom` keep a focused control clear of both glass bars.
-- The tab pill never slides. Chips and tabs use press scale only with motion allowed.
+- With `prefers-reduced-motion`, the lens moves at once with no lift, stretch, or swell. Chips and tabs use press scale only with motion allowed.
 
 ## Provider door
 

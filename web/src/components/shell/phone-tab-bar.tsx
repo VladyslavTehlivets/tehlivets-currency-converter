@@ -37,7 +37,7 @@ function SectionMarkDrawing({ mark }: { mark: SectionMark }) {
 }
 
 const TAB_FACE =
-  'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine font-medium whitespace-nowrap transition-transform duration-(--duration-control) ease-spring'
+  'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap transition-transform duration-(--duration-control) ease-spring'
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -182,7 +182,7 @@ export function PhoneTabBar() {
     <nav
       aria-label="Sections"
       data-glass
-      className="fixed mx-auto max-w-(--tab-bar-max) right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 h-(--tab-bar-height) rounded-full border border-rule bg-glass p-(--tab-pill-inset) shadow-island backdrop-blur-(--glass-blur) md:hidden"
+      className="fixed mx-auto max-w-(--tab-bar-max) right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 h-(--tab-bar-height) rounded-full bg-glass p-(--tab-pill-inset) shadow-island forced-colors:border forced-colors:border-[CanvasText] backdrop-blur-(--glass-blur) md:hidden"
     >
       <div
         ref={rowRef}
@@ -195,7 +195,7 @@ export function PhoneTabBar() {
           ref={lensRef}
           aria-hidden="true"
           data-slot="phone-tab-lens"
-          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-[inset_0_1px_0_rgb(255_255_255/0.85),0_0_0_1px_rgb(28_98_71/0.16),0_2px_6px_rgb(27_29_26/0.08)] will-change-transform"
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-[inset_0_1px_0_rgb(255_255_255/0.85),0_2px_6px_rgb(27_29_26/0.08)] will-change-transform"
           style={{
             width: `${100 / count}%`,
             transform: `translateX(${Math.max(0, seeded.current) * 100}%)`,
@@ -214,7 +214,7 @@ export function PhoneTabBar() {
             className={cn(
               reachesAThumb,
               TAB_FACE,
-              'text-on-surface focus-visible:outline-offset-[-6px] [-webkit-touch-callout:none]',
+              'font-medium text-on-surface focus-visible:outline-offset-[-6px] [-webkit-touch-callout:none]',
               pressed === at && 'motion-safe:scale-106',
             )}
           >
@@ -229,7 +229,7 @@ export function PhoneTabBar() {
               ref={(el) => {
                 tintRefs.current[at] = el
               }}
-              className={cn(TAB_FACE, 'text-on-primary-container', pressed === at && 'motion-safe:scale-106')}
+              className={cn(TAB_FACE, 'font-semibold text-on-primary-container', pressed === at && 'motion-safe:scale-106')}
               style={{ opacity: at === seeded.current ? 1 : 0 }}
             >
               <SectionMarkDrawing mark={section.mark} />

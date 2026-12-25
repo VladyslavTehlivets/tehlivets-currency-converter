@@ -33,6 +33,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -338,10 +339,53 @@ class SignInHttpTest {
 		assertEquals(303, open.status());
 		assertEquals("/rates", open.location());
 		assertTrue(open.setCookie("__Host-session").isPresent());
-		assertEquals(200, get(api, "/auth/test/door", null).status());
 		assertEquals(404, closed.status());
 		assertTrue(closed.setCookie("__Host-session").isEmpty());
-		assertEquals(404, get(apiWithoutTestDoor, "/auth/test/door", null).status());
+	}
+
+	@Test
+	void the_doors_answer_lists_google_where_this_environment_holds_a_google_client() throws IOException {
+		Reply reply = get(api, "/api/auth/doors", null);
+
+		assertEquals(200, reply.status());
+		assertTrue(reply.raw().headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
+		assertEquals("google", reply.json().path("doors").path(0).asText());
+		assertEquals(1, reply.json().path("doors").size());
+	}
+
+	@Test
+	void the_doors_answer_lists_no_door_where_google_is_not_set_up() throws IOException {
+		Reply reply = get(apiWithoutGoogle, "/api/auth/doors", null);
+
+		assertEquals(200, reply.status());
+		assertEquals(0, reply.json().path("doors").size());
+		assertFalse(reply.json().path("testDoor").asBoolean());
+	}
+
+	@Test
+	void the_doors_answer_reports_the_test_door_only_where_the_dev_flag_is_set() throws IOException {
+		assertTrue(get(api, "/api/auth/doors", null).json().path("testDoor").asBoolean());
+		assertFalse(get(apiWithoutTestDoor, "/api/auth/doors", null).json().path("testDoor").asBoolean());
+	}
+
+	@Test
+	void the_doors_answer_never_lists_github() {
+		assertFalse(get(api, "/api/auth/doors", null).body().contains("github"));
+	}
+
+	@Test
+	void the_doors_answer_is_never_cached_and_names_no_client_or_email() {
+		Reply reply = get(api, "/api/auth/doors", null);
+
+		assertEquals("no-store", reply.raw().headers().firstValue("Cache-Control").orElse(""));
+		assertFalse(reply.body().contains(THIS_CLIENT));
+		assertFalse(reply.body().contains(TEST_EMAIL));
+		assertFalse(reply.body().contains("client-secret"));
+	}
+
+	@Test
+	void the_retired_test_door_probe_answers_no_door() {
+		assertTrue(get(api, "/auth/test/door", null).status() >= 400);
 	}
 
 	@Test

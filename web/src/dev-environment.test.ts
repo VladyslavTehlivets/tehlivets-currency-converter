@@ -67,6 +67,13 @@ describe('the dev environment', () => {
     expect(service('api').depends_on?.postgres?.condition).toBe('service_healthy');
   });
 
+  it('the dev api reads its sign-in settings from the environment with empty defaults', () => {
+    const settings = service('api').environment ?? {};
+    for (const name of ['GOOGLE_CLIENT_IDS', 'GOOGLE_CLIENT_SECRET', 'PUBLIC_BASE_URL', 'DEV_TEST_DOOR_EMAIL', 'DEV_TEST_DOOR_PASSWORD']) {
+      expect(settings[name]).toBe(process.env[name] ?? '');
+    }
+  });
+
   it('comes back after the process or the daemon restarts', () => {
     expect(service('api').restart).toBe('unless-stopped');
   });

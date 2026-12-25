@@ -107,7 +107,7 @@ A session sits in `__Host-session`: HttpOnly, Secure, SameSite=Lax, `Path=/`, 30
 | `POST /v1/sessions` | none | `201 {session:{id,expiresAt}}` and the cookie | `401 {error:{code}}` with a closed code |
 | `POST /auth/google/start` | none | `303` to Google. Form field `next`. Sets `__Host-sign-in` for ten minutes. | `303` to the sign-in page with a code |
 | `GET /auth/google/callback` | binder cookie | `303` to `next`, with the session cookie | `303 /sign-in?refused=<code>&door=google` |
-| `GET /auth/test/door` | none | `200` only where the dev test door is set | `404` |
+| `GET /api/auth/doors` | none | `200 {"doors":["google"]\|[],"testDoor":bool}`, `Cache-Control: no-store`. Lists a door only where this environment can finish a sign-in through it. | none |
 | `POST /auth/test/sign-in` | none | `303` to `next`, with the session cookie. Form fields `email`, `password`, `next`. | `303` with `not-invited`, or `404` |
 
 `POST /v1/sessions` takes `{"provider":"google","idToken":"<jwt>","nonce":"<from /v1/sessions/nonce>"}`. The server verifies the signature against the Google JWKS, then checks `iss`, `aud`, `exp`, and `nonce`. Native clients use it.

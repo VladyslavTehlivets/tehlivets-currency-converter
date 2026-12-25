@@ -12,6 +12,10 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: join(EVIDENCE, `${name}.png`), fullPage: true })
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/doors', (route) => route.fulfill({ json: { doors: ['google'], testDoor: true } }))
+})
+
 const troubleNotice = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)')
 
 const VIEWPORTS = [

@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ChoiceChip } from '@/components/ui/choice-chip'
@@ -64,6 +65,29 @@ const token = (name: string) => GLOBALS.match(new RegExp(`--color-${name}:\\s*(#
 const over = (white: number, hex: string) => {
   const mixed = [1, 3, 5].map((at) => Math.round(255 * white + parseInt(hex.slice(at, at + 2), 16) * (1 - white)).toString(16).padStart(2, '0'))
   return `#${mixed.join('')}`
+}
+
+// A field selector is [data-slot='input'], [data-slot='native-select'] or a bare input, select or textarea.
+// Its edge (border, outline, ring or zero-blur spread shadow) is lawful only inside a forced-colors media
+// block, or on the keyboard-focus state. Parsed, so an edge written anywhere else in the file is found.
+const FIELD_SELECTOR = /\[data-slot=['"]?(input|native-select)['"]?\]|(^|[\s>+~,(])(input|select|textarea)(?![\w-])/
+const EDGE_PROPERTY = /^(border|outline)(-|$)|^box-shadow$/
+function fieldEdgesOutsideForcedColors(css: string): string[] {
+  const found: string[] = []
+  postcss.parse(css).walkDecls((decl) => {
+    const rule = decl.parent
+    if (rule?.type !== 'rule') return
+    const lawful = (at: postcss.Container | postcss.Document | undefined): boolean =>
+      at?.type === 'atrule' && /forced-colors/.test((at as postcss.AtRule).params) ? true : at?.parent ? lawful(at.parent) : false
+    if (lawful(rule)) return
+    if (!EDGE_PROPERTY.test(decl.prop)) return
+    if (decl.prop === 'box-shadow' && !/\b0\s+0\s+0\s+\d/.test(decl.value)) return
+    const selectors = (rule as postcss.Rule).selectors.filter(
+      (selector) => FIELD_SELECTOR.test(selector) && !/:focus(-visible|-within)?\b/.test(selector),
+    )
+    for (const selector of selectors) found.push(`${selector} { ${decl.prop}: ${decl.value} }`)
+  })
+  return found
 }
 
 describe('the contour detector', () => {
@@ -259,10 +283,22 @@ describe('text fields have no contour and show state by fill, icon and text', ()
     expect(form).toContain('Enter a number')
   })
 
+  it('finds a field edge written anywhere outside the forced-colors block', () => {
+    for (const bad of [
+      `[data-slot="input"]{border:1px solid red}`,
+      `@layer base{[data-slot='native-select']{outline:1px solid red}}`,
+      `@media (min-width:1px){input{box-shadow:0 0 0 1px red}}`,
+      `form textarea, p{border-color:red}`,
+    ]) {
+      expect(fieldEdgesOutsideForcedColors(`${GLOBALS}\n${bad}`), bad).not.toEqual([])
+    }
+    expect(fieldEdgesOutsideForcedColors(`@media (forced-colors: active){input{border:1px solid ButtonText}}`)).toEqual([])
+    expect(fieldEdgesOutsideForcedColors(`input:focus-visible{outline:2px solid red}`)).toEqual([])
+  })
+
   it('keeps the focus ring and draws an edge only under forced-colors', () => {
     expect(fieldSurface).toContain('focus-visible:outline-2')
     expect(GLOBALS).toMatch(/@media \(forced-colors: active\)\s*\{[^@]*\[data-slot='input'\][^@]*border:\s*1px solid ButtonText/)
-    const outsideForcedColors = GLOBALS.replace(/@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
-    expect(outsideForcedColors).not.toMatch(/\[data-slot='(input|native-select)'\][^{]*\{[^}]*border/)
+    expect(fieldEdgesOutsideForcedColors(GLOBALS)).toEqual([])
   })
 })

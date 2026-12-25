@@ -173,11 +173,11 @@ Controls have no contour. Buttons, calls to action, chips, tabs, text fields, se
 - The keyboard focus ring stays: the global 3px `on-primary-container` outline with a 4px offset.
 - An edge is lawful only under `@media (forced-colors: active)`: `ButtonText` on buttons, chips and calls to action, `CanvasText` on the tab bar, `Highlight` on the current tab and the chosen chip.
 
-Text fields (inputs, selects, textareas) take a soft tonal inset fill, not an edge: `input-fill` (`#d8dbd1`, 1.33:1 against the card) with a faint inset lift (`shadow-field`). Placeholder and text on it stay at 4.5:1 or more. The focus ring stays.
+Text fields (inputs, selects, textareas) take a soft tonal inset fill, not an edge: `input-fill` (`#d8dbd1`, 1.33:1 against the card `#faf9f5`, 1.24:1 against the page surface `#f4f1eb`) with a faint inset lift (`shadow-field`). Placeholder and text on it stay at 4.5:1 or more. The focus ring stays.
 
-An error shows by three cues together: the `input-error-fill` tone (`#ebd0ca`, 1.39:1 against the card), an icon before the message, and the message text in `error`. A red edge alone never marks an error. A field edge is lawful only under `@media (forced-colors: active)` (`ButtonText`, `Highlight` and 2px when invalid).
+An error shows by three cues together: the `input-error-fill` tone (`#ebd0ca`, 1.38:1 against the card `#faf9f5`, 1.29:1 against the page surface `#f4f1eb`), an icon before the message, and the message text in `error`. A red edge alone never marks an error. A field edge is lawful only under `@media (forced-colors: active)` (`ButtonText`, `Highlight` and 2px when invalid).
 
-The one bordered control is the provider door (Google sign-in). The one bordered button is the provider door (Google sign-in), because Google fixes its edge (ADR 0008). The Dev only Test door card keeps its dashed edge: it is a container, not a control.
+The one bordered control is the provider door (Google sign-in), because Google fixes its edge (ADR 0008). The Dev only Test door card keeps its dashed edge: it is a container, not a control.
 
 `web/src/components/ui/controls-have-no-contour.test.ts` guards this. It fails on any contour in a button, chip, tab, link, input or select class, including a `className` a screen passes in.
 - `scroll-padding-top` and `scroll-padding-bottom` keep a focused control clear of both glass bars.

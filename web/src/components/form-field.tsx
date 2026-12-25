@@ -24,8 +24,12 @@ export function FormField({
       <Label htmlFor={fieldId}>{label}</Label>
       {children}
       {error ? (
-        <p id={errorIdFor(fieldId)} className="text-caption text-error">
-          {error}
+        <p id={errorIdFor(fieldId)} className="flex items-start gap-1.5 text-caption text-error">
+          <svg aria-hidden="true" data-slot="error-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="mt-px size-4 shrink-0">
+            <circle cx="8" cy="8" r="6.25" />
+            <path d="M8 4.75v3.5M8 10.75v.01" />
+          </svg>
+          <span>{error}</span>
         </p>
       ) : null}
     </div>

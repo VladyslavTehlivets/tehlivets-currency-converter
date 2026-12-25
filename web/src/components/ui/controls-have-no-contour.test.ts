@@ -5,6 +5,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ChoiceChip } from '@/components/ui/choice-chip'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { fieldSurface } from '@/components/ui/field-surface'
+import { FormField } from '@/components/form-field'
 import { NestedCtaButton, nestedCtaVariants } from '@/components/ui/nested-cta'
 import { CONTROL_STEPS } from '@/components/ui/control-scale'
 import { openingTagsOf } from './jsx-tags'
@@ -180,10 +184,11 @@ describe('chips and tabs have no contour and show the selected state without hue
 })
 
 describe('no screen puts a contour back on a control', () => {
-  const CONTROLS = ['Button', 'ChoiceChip', 'NestedCtaButton', 'NestedCtaLink', 'Link', 'button']
+  const CONTROLS = ['Button', 'ChoiceChip', 'NestedCtaButton', 'NestedCtaLink', 'Link', 'button', 'Input', 'NativeSelect', 'input', 'select', 'textarea']
   const CONTROL_FILES = [
     'components/ui/button.tsx', 'components/ui/choice-chip.tsx', 'components/ui/nested-cta.tsx',
     'components/shell/phone-tab-bar.tsx', 'components/shell/site-header.tsx',
+    'components/ui/field-surface.ts', 'components/ui/input.tsx', 'components/ui/native-select.tsx',
   ]
 
   it('finds no edge in a Button, chip, call to action or link className outside the sign-in door', () => {
@@ -214,5 +219,50 @@ describe('no screen puts a contour back on a control', () => {
 
   it('keeps the provider door as the one bordered button', () => {
     expect(contoursIn(stringsIn(read('components', 'ui', 'provider-door.tsx'))).length).toBeGreaterThan(0)
+  })
+})
+
+describe('text fields have no contour and show state by fill, icon and text', () => {
+  const FILL = token('input-fill')
+  const ERROR_FILL = token('input-error-fill')
+  const surface = '#faf9f5'
+  const html = (element: React.ReactElement) => markupClasses(renderToStaticMarkup(element))
+
+  it('draws no border, outline or ring on an input, a select or the shared field surface', () => {
+    expect(contoursIn(fieldSurface)).toEqual([])
+    expect(contoursIn(html(createElement(Input, {})))).toEqual([])
+    expect(contoursIn(html(createElement(NativeSelect, {}, createElement('option', {}, 'USD'))))).toEqual([])
+  })
+
+  it('sees an edge a caller passes to an input through className', () => {
+    expect(contoursIn(html(createElement(Input, { className: 'border border-rule' })))).toEqual(['border', 'border-rule'])
+  })
+
+  it('fills a field with a tone that differs from its surface by at least 1.3:1', () => {
+    expect(contrast(FILL, surface)).toBeGreaterThanOrEqual(1.3)
+    expect(contrast(ERROR_FILL, surface)).toBeGreaterThanOrEqual(1.3)
+    expect(fieldSurface).toContain('bg-input-fill')
+  })
+
+  it('keeps text, placeholder and the error message readable on both fills', () => {
+    for (const fill of [FILL, ERROR_FILL]) {
+      expect(contrast(token('on-surface'), fill)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(token('on-surface-variant'), fill)).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(contrast(token('error'), ERROR_FILL)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('shows an error by tonal fill plus an icon plus text, not by a red edge', () => {
+    expect(fieldSurface).toContain('aria-invalid:bg-input-error-fill')
+    const form = renderToStaticMarkup(createElement(FormField, { fieldId: 'a', label: 'A', error: 'Enter a number', children: createElement('input') }))
+    expect(form).toContain('data-slot="error-icon"')
+    expect(form).toContain('Enter a number')
+  })
+
+  it('keeps the focus ring and draws an edge only under forced-colors', () => {
+    expect(fieldSurface).toContain('focus-visible:outline-2')
+    expect(GLOBALS).toMatch(/@media \(forced-colors: active\)\s*\{[^@]*\[data-slot='input'\][^@]*border:\s*1px solid ButtonText/)
+    const outsideForcedColors = GLOBALS.replace(/@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+    expect(outsideForcedColors).not.toMatch(/\[data-slot='(input|native-select)'\][^{]*\{[^}]*border/)
   })
 })

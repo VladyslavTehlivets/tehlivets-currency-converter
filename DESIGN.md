@@ -156,13 +156,26 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 | `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 18px)` | Bottom room of the page and space above the footer. The bar never covers content. |
 | `full-screen-card` | `calc(100dvh - header-top - header-height - stack-gap - tab-bar-room)` | One card fills the space between the header and the tab bar. |
 
-- Glass: `glass` fill, `glass-blur`, `shadow-island`, and a 1px `rule` edge.
+- Glass: `glass` fill, `glass-blur` and `shadow-island`. It has no edge.
 - With `prefers-reduced-transparency`, glass uses `menu` and no blur.
-- Lens: a `primary-container` pill with a white inset top highlight, a 1px ring of `on-primary-container` at 16%, and a faint 2px/6px shadow (Open Design pass, Soft Family) that slides under the open tab on unit-mass springs (ADR 0011). A press lifts it to 1.06. A drag carries it with a rubber band of 15% of a cell at the ends, and speed stretches it up to +14% wide and -7% tall. A page of no tab shows no lens.
-- Accent copy: a second copy of each tab in `on-primary-container` shows through as far as the lens covers it, so the label colour follows the lens. Both copies use weight 500.
-- Other tabs: `on-surface` at weight 500. A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
-- Chosen chip: `primary` fill and `on-primary` text. Other chips: `quiet-fill` and `shadow-cta-quiet`.
+- Lens: a `primary-container` pill with a white inset top highlight and a faint 2px/6px shadow (no ring) (Open Design pass, Soft Family) that slides under the open tab on unit-mass springs (ADR 0011). A press lifts it to 1.06. A drag carries it with a rubber band of 15% of a cell at the ends, and speed stretches it up to +14% wide and -7% tall. A page of no tab shows no lens.
+- Accent copy: a second copy of each tab in `on-primary-container` shows through as far as the lens covers it, so the label colour follows the lens. The accent copy uses weight 600 and the other copies weight 500, so the open tab differs by more than hue.
+- Other tabs: `on-surface` at weight 500 (the desktop header links follow: current link weight 600, others 500). A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
+- Chosen chip: `primary` fill, `on-primary` text, weight 600 and a leading check mark. Other chips: `quiet-fill`, weight 500 and `shadow-cta-quiet`.
 - With `forced-colors`, the current tab and the chosen chip get a 2px `Highlight` border.
+
+## Control rules
+
+Controls have no contour. Buttons, calls to action, chips, tabs, the phone tab bar and the header have no border, no outline and no ring in any state. Four things stay:
+
+- State shows by fill plus a cue that is not colour: weight 600 against 500, and a leading check mark on a chosen chip. Fill or hue alone never carries state (WCAG 1.4.1, 1.4.11).
+- A fill needs 1.3:1 against its surface. The palette cannot give that to `quiet-fill` (about 1.07:1), so a resting chip or secondary button takes a lift (`shadow-cta-quiet`), not an edge. Text on every fill is at least 4.5:1.
+- The keyboard focus ring stays: the global 3px `on-primary-container` outline with a 4px offset.
+- An edge is lawful only under `@media (forced-colors: active)`: `ButtonText` on buttons, chips and calls to action, `CanvasText` on the tab bar, `Highlight` on the current tab and the chosen chip.
+
+Text fields keep their edge (`aria-invalid` shows `error`). The one bordered button is the provider door (Google sign-in), because Google fixes its edge (ADR 0008). The Dev only Test door card keeps its dashed edge: it is a container, not a control.
+
+`web/src/components/ui/controls-have-no-contour.test.ts` guards this. It fails on any contour in a button, chip, tab or link class, including a `className` a screen passes in.
 - `scroll-padding-top` and `scroll-padding-bottom` keep a focused control clear of both glass bars.
 - With `prefers-reduced-motion`, the lens moves at once with no lift, stretch, or swell. Chips and tabs use press scale only with motion allowed.
 

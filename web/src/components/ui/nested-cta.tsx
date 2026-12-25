@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const nestedCtaVariants = cva(
-  "group/cta inline-flex min-h-12.5 shrink-0 cursor-pointer items-center justify-between gap-3.5 rounded-full py-1.5 pr-1.5 pl-5.5 text-label-lg font-semibold whitespace-nowrap transition-[transform,opacity] duration-(--duration-control) ease-spring active:scale-97 disabled:cursor-default disabled:opacity-60 md:gap-5.5",
+  "group/cta inline-flex min-h-12.5 shrink-0 cursor-pointer items-center justify-between gap-3.5 rounded-full py-1.5 pr-1.5 pl-5.5 text-label-lg font-semibold whitespace-nowrap transition-[transform,opacity] duration-(--duration-control) ease-spring active:scale-97 disabled:cursor-default disabled:opacity-60 forced-colors:border forced-colors:border-[ButtonText] md:gap-5.5",
   {
     variants: {
       tone: {

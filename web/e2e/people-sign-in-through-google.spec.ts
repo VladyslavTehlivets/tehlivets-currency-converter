@@ -12,6 +12,10 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: join(EVIDENCE, `${name}.png`), fullPage: true })
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/doors', (route) => route.fulfill({ json: { doors: ['google'], testDoor: true } }))
+})
+
 const troubleNotice = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)')
 
 const VIEWPORTS = [
@@ -100,11 +104,52 @@ test('a wrong test door password is refused', async ({ page }) => {
 })
 
 test('production serves no password form', async ({ page }) => {
-  await page.route('**/auth/test/door', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/api/auth/doors', (route) => route.fulfill({ json: { doors: ['google'], testDoor: false } }))
 
   await page.goto('/sign-in')
 
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
   await expect(page.getByLabel('Test password')).toHaveCount(0)
   await expect(page.locator('input[type="password"]')).toHaveCount(0)
+})
+
+test('no Google door shows before the doors answer arrives', async ({ page }) => {
+  await page.route('**/api/auth/doors', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    await route.fulfill({ json: { doors: [], testDoor: false } })
+  })
+  await page.goto('/sign-in')
+
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0)
+  await expect(page.locator('[data-slot="skeleton"]')).toBeVisible()
+})
+
+test('the test door is a dashed region badged Dev only', async ({ page }) => {
+  await page.goto('/sign-in')
+  const region = page.getByRole('region', { name: 'Test door' })
+
+  await expect(region).toContainText('Dev only')
+  await expect(region).toHaveCSS('border-top-style', 'dashed')
+})
+
+test('on a phone the door card sits above the tab bar at the bottom of the free space', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/sign-in')
+  const door = await page.getByRole('button', { name: 'Continue with Google' }).boundingBox()
+  const testRegion = await page.getByRole('region', { name: 'Test door' }).boundingBox()
+
+  expect(door!.y).toBeGreaterThan(844 / 3)
+  expect(testRegion!.y).toBeGreaterThan(door!.y)
+})
+
+test('on desktop the test door sits under the door card in the right column', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/sign-in')
+  const door = await page.getByRole('button', { name: 'Continue with Google' }).boundingBox()
+  const testRegion = await page.getByRole('region', { name: 'Test door' }).boundingBox()
+  const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
+
+  expect(testRegion!.y).toBeGreaterThan(door!.y)
+  expect(Math.abs(testRegion!.x - door!.x)).toBeLessThan(80)
+  expect(heading!.y).toBeLessThan(testRegion!.y)
 })

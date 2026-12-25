@@ -28,6 +28,11 @@ services:
     environment:
       PORT: "7070"
       DATABASE_URL: postgresql://worksheets:worksheets@postgres:5432/worksheets
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      DEV_TEST_DOOR_EMAIL: ${DEV_TEST_DOOR_EMAIL:-}
+      DEV_TEST_DOOR_PASSWORD: ${DEV_TEST_DOOR_PASSWORD:-}
     ports:
       - "10.13.13.4:7070:7070"
     restart: unless-stopped

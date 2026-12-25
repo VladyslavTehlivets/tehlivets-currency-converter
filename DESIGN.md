@@ -187,6 +187,21 @@ Keep the Google G in `web/public/brand/` and reference it only from `ProviderDoo
 Never recolour, redraw, or stretch the mark. Remove only its flat white backing to transparency.
 The door is 44px tall, full width, pill radius, with a 20px mark 10px from the label.
 
+## Sign-in page
+
+Reason: sign-in v3 (ADR 0013) shows only the doors that `GET /api/auth/doors` lists. These rules place them.
+The page adds no colour and no size outside this file.
+
+| Token or rule | Value | Reason |
+| --- | --- | --- |
+| Phone view height | `full-screen-card` as minimum height, one flex column | The door card sits on the bottom of the free space, above the tab bar, in the thumb zone. |
+| Phone door card | `margin-top: auto` | A notice grows the card upward, so the door does not move under the thumb. |
+| Desktop rows | hero and door card in row 1, test door in row 2 of the right column, rows centred, 24px row gap | The hero stays level with the door card when the test door shows. |
+| `test-door-edge` | 1px dashed `on-surface-variant` at 35% | The dev region reads as a separate region. `rule` was too faint to see. |
+| Test door badge | `Eyebrow` with the text "Dev only" | Reuses the eyebrow pill. No new badge style. |
+| Door skeleton | `Skeleton` at 44px tall, `full` radius | Holds the door's place while the doors answer loads. |
+| Last notice | no bottom margin when no control follows it | The card keeps even padding. |
+
 ## Do and do not
 
 Keep the approved typography, bezel materials, and restrained spring motion.

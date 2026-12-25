@@ -24,7 +24,10 @@ public record WorksheetApiSettings(String databaseUrl, int port, String revision
 		this(databaseUrl, port, revision, webExportDir, SignInSettings.closed());
 	}
 
-	public static WorksheetApiSettings fromEnvironment(Map<String, String> environment) {
+	public static WorksheetApiSettings fromEnvironment(Map<String, String> rawEnvironment) {
+		Map<String, String> environment = rawEnvironment.entrySet().stream()
+				.filter(entry -> entry.getValue() != null && !entry.getValue().isBlank())
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 		Set<String> clientIds = Arrays.stream(environment.getOrDefault("GOOGLE_CLIENT_IDS", "").split(","))
 				.map(String::trim).filter(id -> !id.isEmpty()).collect(Collectors.toUnmodifiableSet());
 		return new WorksheetApiSettings(

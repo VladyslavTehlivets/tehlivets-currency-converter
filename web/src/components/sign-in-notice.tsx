@@ -14,7 +14,7 @@ export function SignInNotice({ copy }: { copy: SignInNoticeCopy }) {
       tabIndex={-1}
       role={copy.tone === 'neutral' ? 'status' : 'alert'}
       className={cn(
-        'mb-4.5 rounded-note px-4.5 py-3.75 text-caption outline-none',
+        'mb-4.5 last:mb-0 rounded-note px-4.5 py-3.75 text-caption outline-none',
         copy.tone === 'neutral' ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-error',
       )}
     >

@@ -166,16 +166,20 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 
 ## Control rules
 
-Controls have no contour. Buttons, calls to action, chips, tabs, the phone tab bar and the header have no border, no outline and no ring in any state. Four things stay:
+Controls have no contour. Buttons, calls to action, chips, tabs, text fields, selects, the phone tab bar and the header have no border, no outline and no ring in any state. Four things stay:
 
 - State shows by fill plus a cue that is not colour: weight 600 against 500, and a leading check mark on a chosen chip. Fill or hue alone never carries state (WCAG 1.4.1, 1.4.11).
 - A fill needs 1.3:1 against its surface. The palette cannot give that to `quiet-fill` (about 1.07:1), so a resting chip or secondary button takes a lift (`shadow-cta-quiet`), not an edge. Text on every fill is at least 4.5:1.
 - The keyboard focus ring stays: the global 3px `on-primary-container` outline with a 4px offset.
 - An edge is lawful only under `@media (forced-colors: active)`: `ButtonText` on buttons, chips and calls to action, `CanvasText` on the tab bar, `Highlight` on the current tab and the chosen chip.
 
-Text fields keep their edge (`aria-invalid` shows `error`). The one bordered button is the provider door (Google sign-in), because Google fixes its edge (ADR 0008). The Dev only Test door card keeps its dashed edge: it is a container, not a control.
+Text fields (inputs, selects, textareas) take a soft tonal inset fill, not an edge: `input-fill` (`#d8dbd1`, 1.33:1 against the card) with a faint inset lift (`shadow-field`). Placeholder and text on it stay at 4.5:1 or more. The focus ring stays.
 
-`web/src/components/ui/controls-have-no-contour.test.ts` guards this. It fails on any contour in a button, chip, tab or link class, including a `className` a screen passes in.
+An error shows by three cues together: the `input-error-fill` tone (`#ebd0ca`, 1.39:1 against the card), an icon before the message, and the message text in `error`. A red edge alone never marks an error. A field edge is lawful only under `@media (forced-colors: active)` (`ButtonText`, `Highlight` and 2px when invalid).
+
+The one bordered control is the provider door (Google sign-in). The one bordered button is the provider door (Google sign-in), because Google fixes its edge (ADR 0008). The Dev only Test door card keeps its dashed edge: it is a container, not a control.
+
+`web/src/components/ui/controls-have-no-contour.test.ts` guards this. It fails on any contour in a button, chip, tab, link, input or select class, including a `className` a screen passes in.
 - `scroll-padding-top` and `scroll-padding-bottom` keep a focused control clear of both glass bars.
 - With `prefers-reduced-motion`, the lens moves at once with no lift, stretch, or swell. Chips and tabs use press scale only with motion allowed.
 

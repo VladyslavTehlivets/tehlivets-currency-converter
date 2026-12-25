@@ -100,7 +100,7 @@ test('a wrong test door password is refused', async ({ page }) => {
 })
 
 test('production serves no password form', async ({ page }) => {
-  await page.route('**/auth/test/door', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/api/auth/doors', (route) => route.fulfill({ json: { doors: ['google'], testDoor: false } }))
 
   await page.goto('/sign-in')
 

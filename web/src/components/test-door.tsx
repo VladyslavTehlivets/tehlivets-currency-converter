@@ -1,19 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { FormField } from '@/components/form-field'
 import { sameOriginPath } from '@/lib/sign-in'
 
-export function TestDoor({ next }: { next: string }) {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    fetch('/auth/test/door', { cache: 'no-store' })
-      .then((answer) => setOpen(answer.status === 200))
-      .catch(() => setOpen(false))
-  }, [])
+export function TestDoor({ next, open }: { next: string; open: boolean }) {
   if (!open) return null
   return (
     <section aria-labelledby="test-door-title" className="mt-6 rounded-note border border-dashed border-rule p-4.5">

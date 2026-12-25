@@ -57,10 +57,14 @@ public final class SignInRoutes {
 		routing.before("/sign-in", this::returnToNextWhenSignedIn);
 		routing.post("/auth/google/start", this::startGoogle);
 		routing.get("/auth/google/callback", this::finishGoogle);
-		routing.get("/auth/test/door", ctx -> ctx.status(testDoor.isOpen() ? 200 : 404).header("Cache-Control", "no-store"));
+		routing.get("/api/auth/doors", this::answerWhichDoorsAreOpen);
 		routing.post("/auth/test/sign-in", this::signInAtTheTestDoor);
 		routing.post("/v1/sessions/nonce", this::issueNonce);
 		routing.post("/v1/sessions", this::createSession);
+	}
+
+	private void answerWhichDoorsAreOpen(Context ctx) {
+		ctx.header("Cache-Control", "no-store").json(Map.of("doors", google.isOpen() ? java.util.List.of("google") : java.util.List.of(), "testDoor", testDoor.isOpen()));
 	}
 
 	private void returnToNextWhenSignedIn(Context ctx) {

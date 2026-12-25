@@ -8,6 +8,7 @@ import { Bezel } from '@/components/bezel'
 import { Eyebrow } from '@/components/eyebrow'
 import { SignInNotice } from '@/components/sign-in-notice'
 import { ProviderDoor } from '@/components/ui/provider-door'
+import { readSignInDoors } from '@/lib/worksheet-api'
 import { googleCanReturnHere, refusalNoticeFor, sameOriginPath, type SignInNoticeCopy } from '@/lib/sign-in'
 
 const TestDoor = dynamic(() => import('@/components/test-door').then((module) => module.TestDoor), { ssr: false })
@@ -24,9 +25,14 @@ export function SignInView() {
   const [arrivalNotice] = useState(() => refusalNoticeFor(query.get('refused')))
   const [busy, setBusy] = useState(false)
   const [doorAvailable, setDoorAvailable] = useState(true)
+  const [testDoorOpen, setTestDoorOpen] = useState(false)
 
   useEffect(() => {
     setDoorAvailable(googleCanReturnHere(window.location))
+    readSignInDoors().then((answer) => {
+      setTestDoorOpen(answer.testDoor)
+      if (!answer.doors.includes('google')) setDoorAvailable(false)
+    })
     const url = new URL(window.location.href)
     if (url.searchParams.has('refused')) {
       url.searchParams.delete('refused')
@@ -62,7 +68,7 @@ export function SignInView() {
             </>
           ) : null}
         </Bezel>
-        <TestDoor next={next} />
+        <TestDoor next={next} open={testDoorOpen} />
       </div>
     </div>
   )

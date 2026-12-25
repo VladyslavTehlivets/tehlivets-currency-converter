@@ -151,3 +151,22 @@ export async function convert(request: ConversionRequest): Promise<WorksheetAnsw
   const response = await send('/v1/worksheet/conversions', 'POST', worksheetKey, request)
   return answerFrom(response, (answered) => answered.json())
 }
+
+export interface SignInDoors {
+  doors: string[]
+  testDoor: boolean
+}
+
+const NO_DOORS: SignInDoors = { doors: [], testDoor: false }
+
+export async function readSignInDoors(): Promise<SignInDoors> {
+  try {
+    const response = await fetch('/api/auth/doors', { cache: 'no-store' })
+    if (response.status !== 200) return NO_DOORS
+    const answer = await response.json()
+    const doors = Array.isArray(answer.doors) ? answer.doors.filter((door: unknown) => door === 'google') : []
+    return { doors, testDoor: answer.testDoor === true }
+  } catch {
+    return NO_DOORS
+  }
+}

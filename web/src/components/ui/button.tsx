@@ -19,7 +19,7 @@ const squaredAtEveryStep = CONTROL_STEPS.map((size) => ({
 }))
 
 const buttonVariants = cva(
-  `group/button ${reachesAThumb} inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-[transform,opacity,background-color] duration-(--duration-control) ease-spring select-none active:scale-97 disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0`,
+  `group/button ${reachesAThumb} inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-[transform,opacity,background-color] duration-(--duration-control) ease-spring select-none active:scale-97 disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 forced-colors:border forced-colors:border-[ButtonText]`,
   {
     variants: {
       variant: {

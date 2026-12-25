@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header
       data-glass
-      className="mx-auto mb-(--stack-gap) flex h-(--header-height) w-full max-w-full items-center justify-between gap-2.5 rounded-full border border-rule bg-glass py-2 pr-2.5 pl-4 shadow-island backdrop-blur-(--glass-blur) max-md:sticky max-md:top-(--header-top) max-md:z-30 md:relative md:mb-18 md:h-auto md:border-0 md:backdrop-blur-none md:w-fit md:justify-start md:gap-5 md:py-2.5 md:pr-3 md:pl-5.5 lg:gap-7.5"
+      className="mx-auto mb-(--stack-gap) flex h-(--header-height) w-full max-w-full items-center justify-between gap-2.5 rounded-full bg-glass py-2 pr-2.5 pl-4 shadow-island backdrop-blur-(--glass-blur) max-md:sticky max-md:top-(--header-top) max-md:z-30 md:relative md:mb-18 md:h-auto md:backdrop-blur-none md:w-fit md:justify-start md:gap-5 md:py-2.5 md:pr-3 md:pl-5.5 lg:gap-7.5"
     >
       <Link
         href={CONVERT_ROUTE}
@@ -37,7 +37,7 @@ export function SiteHeader() {
             key={link.href}
             href={link.href}
             aria-current={currentRoute === link.href ? 'page' : undefined}
-            className={cn(reachesAThumb, 'whitespace-nowrap aria-[current=page]:text-on-primary-container')}
+            className={cn(reachesAThumb, 'font-medium whitespace-nowrap aria-[current=page]:font-semibold aria-[current=page]:text-on-primary-container')}
           >
             {link.label}
           </Link>

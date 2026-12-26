@@ -182,7 +182,7 @@ export function PhoneTabBar() {
     <nav
       aria-label="Sections"
       data-glass
-      className="fixed right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 h-(--tab-bar-height) rounded-full bg-glass p-(--tab-pill-inset) shadow-island forced-colors:border forced-colors:border-[CanvasText] backdrop-blur-(--glass-blur) md:hidden"
+      className="fixed mx-auto max-w-(--tab-bar-max) right-(--tab-bar-inset-right) bottom-(--tab-bar-bottom) left-(--tab-bar-inset-left) z-30 h-(--tab-bar-height) rounded-full bg-glass p-(--tab-pill-inset) shadow-island forced-colors:border forced-colors:border-[CanvasText] backdrop-blur-(--glass-blur) md:hidden"
     >
       <div
         ref={rowRef}

@@ -89,7 +89,7 @@ Use the existing Tailwind spacing scale with a 4px base unit and half steps.
 Use semantic spacing above for surface and section composition.
 Card padding becomes 24px below 1024px. Bezel padding becomes 6px below 768px.
 The product shell has a 1160px maximum width and desktop padding of 24px 44px 64px.
-Phone padding is 16px 18px 35px. Tablet horizontal padding is 28px.
+Phone padding is 16px at the top, `phone-gutter` at the sides, and `tab-bar-room` at the bottom. Tablet horizontal padding is 28px.
 The desktop hero uses columns of 1.02fr and 1fr, with a 60px gap.
 The desktop receipt uses columns of 1.45fr and 1fr.
 The hero gap stays 60px on tablets and becomes 44px on phones.
@@ -138,22 +138,24 @@ Use named primitive styles for every button and button-like link.
 ## Phone shell
 
 Reason: ADR 0010 gives phones a glass header and a tab bar of three sections.
+ADR 0012 maps the measures to the family rule `visual-design/phone-floating-island-nav`.
 These measures apply below 768px only. From 768px the shell does not change.
 The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `primary-container`.
 
 | Token | Value | Reason |
 | --- | --- | --- |
 | `glass-blur` | 24px | Content moves under the glass header and the tab bar. |
-| `phone-gutter` | `max(18px, env(safe-area-inset-left))`, the same at the right | Keeps content out of a landscape notch. |
+| `phone-gutter` | `max(16px, env(safe-area-inset-left))`, the same at the right | The header stands in it. Keeps content out of a landscape notch. |
 | `stack-gap` | 12px | Space between the header and the first card, and between feed cards. |
 | `header-top` | `max(8px, env(safe-area-inset-top))` | Keeps the header below the status bar. |
 | `header-height` | 60px | Holds the 44px brand link. |
 | `tab-bar-height` | 52px | Tall enough for a 44px touch target plus the 3px `tab-pill-inset` on each side. |
-| `tab-bar-inset` | 34px from each side, or the safe-area inset when larger | The bar is a floating island. 34px is the 18px `phone-gutter` plus 16px, so the island is 32px narrower than the header. |
+| `tab-bar-inset` | `max(32px, env(safe-area-inset-left))`, the same at the right | The bar is a floating island. 32px is the 16px `phone-gutter` plus 16px, so the island is at least 32px narrower than the header. |
+| `tab-bar-max` | 420px, centred with `margin-inline: auto` | Keeps the tabs in thumb reach on a landscape phone. |
 | `tab-bar-bottom` | `max(16px, env(safe-area-inset-bottom))` | Keeps the bar above the home indicator. |
 | `tab-pill-inset` | 3px | The current-tab pill sits inside the bar on every side. |
 | `mark-size` | 20px | A section mark reads above a 12px label. |
-| `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 18px)` | Bottom room of the page and space above the footer. The bar never covers content. |
+| `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 8px)` | Bottom room of the page and space above the footer. The bar never covers content. |
 | `full-screen-card` | `calc(100dvh - header-top - header-height - stack-gap - tab-bar-room)` | One card fills the space between the header and the tab bar. |
 
 - Glass: `glass` fill, `glass-blur` and `shadow-island`. It has no edge.

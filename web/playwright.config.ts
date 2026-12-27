@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const port = process.env.E2E_PORT ?? '7171'
-const app = `http://127.0.0.1:${port}`
+const liveHost = process.env.E2E_BASE_URL
+const app = liveHost ?? `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,7 +22,7 @@ export default defineConfig({
       dependencies: ['before-any-spec'],
     },
   ],
-  webServer: {
+  webServer: liveHost ? undefined : {
     command: './e2e/serve.sh',
     url: `${app}/v1/health`,
     reuseExistingServer: false,

@@ -183,21 +183,21 @@ The section adds one colour, `scrim`, and the sizes below. All other values come
 | Head gap | `stack-gap` (12px) under the page head | Same rhythm as the header gap. |
 | Card foot | The main call to action sits at the bottom of the card (`margin-top: auto`) | The action stays in the thumb zone. |
 | One notice slot | A card shows at most one `Notice`. A trouble notice replaces the example notice. | Keeps the stage inside the viewport. |
-| `header-signin` | `primary-container` pill, `on-primary-container` text, `label-lg` weight 600, `target-min` tall, 16px side padding | The sign-in link moves from the footer into the header. On `/sign-in` it uses `primary` fill and `aria-current="page"`. |
+| `header-signin` | `primary-container` pill, `on-primary-container` text, `label-lg` weight 600, `target-min` tall, 16px side padding | The sign-in link moves from the footer into the header. On `/sign-in` it keeps the same look and adds `aria-current="page"`. A fill change alone would carry state. |
 | `pager` | A CSS scroll-snap row. Each page is 100% of the card width. | One primitive for result pages, rate pages and method steps. |
-| `pager-dot` | 8px circle, `on-surface-variant` at 45% | Shows the page count. Dots are not controls. |
+| `pager-dot` | 8px circle, `on-surface-variant` | Shows the page count at about 6:1. Dots are not controls. |
 | `pager-dot-current` | 24px by 8px pill, `primary` | Shape and colour both mark the current page. |
 | `pager-dot-gap` | 8px | Dots read as one group. |
 | Dot limit | 7 dots. More pages show a `2 / 12` counter in `label-lg`. | Dots stop being countable above 7. |
-| `rate-page-size` | 5 rows | Five 60px rows fit the rates card at 390x844. |
-| `list-row-min` | 60px: `target-min` plus 8px above and below | A whole row is one tap target. |
-| `sheet` | Bottom dialog, full width, `menu` fill, `shadow-menu`, 33px top radius (phone bezel), 8px top padding, 16px plus `safe-area-inset-bottom` under the last control | Holds context actions. It covers the dock while open. |
+| `rate-page-size` | 4 rows | Four 60px rows fit the rates card with `Add a rate` at the card foot at 390x844. |
+| `list-row-min` | 60px: `target-min` plus 8px above and below | A whole row is one tap target. A trailing chevron at `mark-size` in `on-surface-variant` shows that it opens a sheet. |
+| `sheet` | Bottom dialog, full width, `surface-container` fill (opaque), `shadow-menu`, 33px top radius (phone bezel), 8px top padding, 16px plus `safe-area-inset-bottom` under the last control | Holds context actions. It covers the dock while open. |
 | `sheet-grab` | 36px by 5px pill, `on-surface-variant` at 35% | Signals the sheet can close by a swipe down. Decorative only. |
 | `scrim` | `#22252840` (`on-surface` at 25%) | Dims the page behind a sheet. Text under it is not read. |
 
 - The pager is a focusable region with `aria-roledescription="carousel"` and a name. Left and Right arrows move one page.
 - A visually hidden live status says `Page 2 of 3` after each move.
-- A pager has a text cue as well as dots: a swipe hint line or a `Next step` call to action.
+- A pager has a control or a text cue as well as dots. The result uses a quiet `Button` (`Show the two steps`, `Back to the result`). The method uses `Next step`. The rates list uses the live count `Rates 1–4 of 12`.
 - A sheet is a Radix `Dialog` from the installed `radix-ui`. Escape, the `Close` button and a scrim tap close it. Focus returns to the row that opened it.
 - A tab label, chip, button or call to action never truncates and never has a fixed width. Test it with `Jak to działa`, `Przelicz`, `Kursy`, `Як це працює`, `Конвертувати` and `Курси`.
 

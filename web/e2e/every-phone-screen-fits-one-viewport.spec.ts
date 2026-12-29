@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { motionHasSettled, NINE_SCREENS, visitEachScreen, type ScreenState } from './nine-screens'
+import { motionHasSettled, NINE_SCREENS, openTheConverter, visitEachScreen, type ScreenState } from './nine-screens'
 import { EUR_TO_PLN, holdInTheBrowser, plantWorksheet, PLN_TO_USD, resultRoute, type PlantedRate } from './worksheet'
 
 const PHONE = { width: 390, height: 844 }
 // Safari with its bars leaves about 664px of a 390x844 phone.
-const PHONES = [PHONE, { width: 390, height: 664 }, { width: 375, height: 553 }, { width: 360, height: 640 }]
+const PHONES = [PHONE, { width: 390, height: 664 }, { width: 375, height: 553 }, { width: 360, height: 640 }, { width: 360, height: 780 }]
 const THUMB_PX = 44
 const LEAST_TEXT_PX = 14
 
@@ -14,7 +14,47 @@ const MANY_RATES: PlantedRate[] = ['USD', 'GBP', 'CHF', 'CZK', 'SEK', 'NOK'].fla
   { from: 'PLN', to: code, rate: '0.24', ratedAt: '2026-03-02T12:00:00Z' },
 ])
 
+async function refuseEveryField(page: Page, number: string, date: string, commit: string) {
+  await page.getByRole('textbox', { name: number, exact: true }).fill('x')
+  await page.getByLabel('To', { exact: true }).selectOption(await page.getByLabel('From', { exact: true }).inputValue())
+  await page.getByLabel(date).fill('')
+  await page.getByRole('button', { name: commit }).click()
+  await expect(page.locator('main [aria-invalid="true"]')).toHaveCount(3)
+}
+
+async function theRatesDoNotAnswer(page: Page) {
+  await page.route('**/v1/worksheet/rates', (route) => route.fulfill({ status: 500, body: '{}' }))
+  await holdInTheBrowser(page, 'any-key')
+  await openTheConverter(page)
+  await expect(page.getByText('The worksheet did not answer. Try again.')).toBeVisible()
+}
+
 const MORE_SCREENS: ScreenState[] = [
+  {
+    name: 'converter-with-every-field-refused',
+    open: async (page) => {
+      await openTheConverter(page)
+      await refuseEveryField(page, 'Amount', 'Conversion date', 'Convert amount')
+    },
+  },
+  {
+    name: 'converter-without-an-answer',
+    open: theRatesDoNotAnswer,
+  },
+  {
+    name: 'converter-without-an-answer-and-every-field-refused',
+    open: async (page) => {
+      await theRatesDoNotAnswer(page)
+      await refuseEveryField(page, 'Amount', 'Conversion date', 'Convert amount')
+    },
+  },
+  {
+    name: 'rate-add-with-every-field-refused',
+    open: async (page) => {
+      await page.goto('/rates/new')
+      await refuseEveryField(page, 'Rate', 'Rate date', 'Keep rate')
+    },
+  },
   {
     name: 'rates-on-several-pages',
     open: async (page, request) => {

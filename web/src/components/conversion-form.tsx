@@ -3,7 +3,7 @@
 import type { ConversionDraft } from '@/lib/draft-checks'
 import type { Refusal } from '@/lib/worksheet-api'
 import { CONVERSION_FIELDS, placeRefusals } from '@/lib/refusal-copy'
-import { CurrencyField } from '@/components/currency-field'
+import { CurrencyPair } from '@/components/currency-pair'
 import { describedByError, FormError, FormField } from '@/components/form-field'
 import { useFocusOnTheFirstRefusal } from '@/components/focus-the-first-refusal'
 import { Input } from '@/components/ui/input'
@@ -48,24 +48,7 @@ export function ConversionForm({
           {...describedByError('amount', besideField.amount)}
         />
       </FormField>
-      <div className="grid grid-cols-2 gap-x-3 md:gap-x-5.5">
-        <CurrencyField
-          fieldId="from"
-          label="From"
-          choices={choices}
-          value={draft.from}
-          error={besideField.from}
-          onChoose={(from) => change({ from })}
-        />
-        <CurrencyField
-          fieldId="to"
-          label="To"
-          choices={choices}
-          value={draft.to}
-          error={besideField.to}
-          onChoose={(to) => change({ to })}
-        />
-      </div>
+      <CurrencyPair choices={choices} pair={draft} errors={besideField} onChange={change} />
       <FormField fieldId="at" label="Conversion date" error={besideField.at}>
         <Input
           id="at"
@@ -78,7 +61,7 @@ export function ConversionForm({
         />
       </FormField>
       <FormError message={onTheForm} />
-      <NestedCtaButton className="max-md:mt-auto max-md:w-full tiny:min-h-11">Convert amount</NestedCtaButton>
+      <NestedCtaButton className="max-md:mt-auto max-md:w-full">Convert amount</NestedCtaButton>
     </form>
   )
 }

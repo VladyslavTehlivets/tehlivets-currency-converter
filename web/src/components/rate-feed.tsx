@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils'
 import { ListRow } from '@/components/ui/list-row'
 
 const ROWS_BY_HEIGHT = [
-  { query: '(max-height: 600px)', rows: 2 },
-  { query: '(max-height: 650px)', rows: 3 },
+  { query: '(max-height: 625px)', rows: 2 },
+  { query: '(max-height: 660px)', rows: 3 },
 ]
 const MOST_ROWS = 4
 

@@ -20,7 +20,7 @@ export function FormField({
   children: React.ReactNode
 }) {
   return (
-    <div className="mb-5 grid gap-2 text-left">
+    <div className="mb-5 grid gap-2 short:mb-2.5 short:gap-1 tiny:mb-1 text-left">
       <Label htmlFor={fieldId}>{label}</Label>
       {children}
       {error ? (

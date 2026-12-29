@@ -78,7 +78,7 @@ export function ConversionForm({
         />
       </FormField>
       <FormError message={onTheForm} />
-      <NestedCtaButton className="max-md:mt-auto max-md:w-full">Convert amount</NestedCtaButton>
+      <NestedCtaButton className="max-md:mt-auto max-md:w-full tiny:min-h-11">Convert amount</NestedCtaButton>
     </form>
   )
 }

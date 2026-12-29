@@ -28,11 +28,11 @@ export function PageHead({
   )
 }
 
-export function CardHeadOnPhone({ title, lede }: { title: string; lede: string }) {
+export function CardHeadOnPhone({ title, lede, keepLede = false }: { title: string; lede: string; keepLede?: boolean }) {
   return (
     <div className="mb-4 md:hidden">
       <h1 className="text-headline-lg">{title}</h1>
-      <p className="mt-2 max-md:hidden">{lede}</p>
+      <p className={`mt-2 ${keepLede ? '' : 'max-md:hidden'}`}>{lede}</p>
     </div>
   )
 }

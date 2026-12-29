@@ -7,7 +7,7 @@ const TABLET = { width: 768, height: 1024 }
 const LAPTOP = { width: 1440, height: 900 }
 const THUMB_PX = 44
 const PILL_INSET_PX = 3
-const BAR_EDGE_PX = 1
+const BAR_EDGE_PX = 0
 
 const tabBarOn = (page: Page) => page.getByRole('navigation', { name: 'Sections' })
 

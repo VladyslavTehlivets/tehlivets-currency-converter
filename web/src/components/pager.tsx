@@ -89,20 +89,17 @@ export function Pager({
   }
 
   return (
-    <div
-      role="group"
-      aria-roledescription="carousel"
-      aria-label={label}
-      tabIndex={flatFromTablet && !onAPhone ? undefined : 0}
-      onKeyDown={onKeyDown}
-      data-slot="pager"
-      className={cn('flex min-h-0 flex-1 flex-col gap-3 focus-visible:outline-offset-4', flatFromTablet && 'md:block')}
-    >
+    <div data-slot="pager" className={cn('flex min-h-0 flex-1 flex-col gap-3', flatFromTablet && 'md:block')}>
       <div
         ref={scroller}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={label}
+        tabIndex={flatFromTablet && !onAPhone ? undefined : 0}
+        onKeyDown={onKeyDown}
         onScroll={onScroll}
         data-slot="pager-track"
-        className={cn('flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', flatFromTablet && 'md:block md:overflow-visible')}
+        className={cn('flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-4 [&::-webkit-scrollbar]:hidden', flatFromTablet && 'md:block md:overflow-visible')}
       >
         <div className={cn('flex min-w-full', flatFromTablet && 'md:block', trackClassName)} style={trackStyle}>
           {children}

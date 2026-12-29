@@ -8,6 +8,8 @@ import {
   advanceLens,
   atRest,
   banded,
+  cellAt,
+  lensPlacement,
   blocksClick,
   keyTarget,
   lensTransform,
@@ -181,5 +183,37 @@ describe('the lens frame', () => {
 
   test('against a wall the lens squeezes instead of leaving the bar', () => {
     expect(lensTransform({ x: -0.1, v: 0 }, { x: 1, v: 0 }, { still: false, cellPx: 100, cells: 3 })).toBe('translateX(-5%) scale(0.9, 1)')
+  })
+})
+
+describe('a dock whose open tab is wider than the others', () => {
+  const dock = [
+    { left: 0, width: 44 },
+    { left: 44, width: 140 },
+    { left: 184, width: 44 },
+  ]
+
+  test('the lens rests on the cell it is on, with that cell width', () => {
+    expect(lensPlacement(1, dock)).toEqual({ left: 44, width: 140 })
+    expect(lensPlacement(2, dock)).toEqual({ left: 184, width: 44 })
+  })
+
+  test('half way between two cells the lens is half way in left edge and width', () => {
+    expect(lensPlacement(0.5, dock)).toEqual({ left: 22, width: 92 })
+  })
+
+  test('past the last tab the lens leaves half the overshoot', () => {
+    expect(lensPlacement(2.2, dock).left).toBeCloseTo(184 + 0.1 * 44)
+  })
+
+  test('the finger reads as a cell number through the cell centres', () => {
+    expect(cellAt(22, dock)).toBe(0)
+    expect(cellAt(114, dock)).toBe(1)
+    expect(cellAt(206, dock)).toBe(2)
+    expect(cellAt(68, dock)).toBeCloseTo(0.5)
+  })
+
+  test('the transform moves in pixels when the cells are measured', () => {
+    expect(lensTransform({ x: 1, v: 0 }, { x: 1, v: 0 }, { still: true, cellPx: 76, cells: 3, rects: dock })).toBe('translateX(44px) scale(1, 1)')
   })
 })

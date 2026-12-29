@@ -22,6 +22,7 @@ for (const screen of SCREENS) {
       await expect(rateRows.filter({ hasText: 'EUR → PLN' })).toContainText('4.2515')
       await expect(rateRows.filter({ hasText: 'PLN → USD' })).toContainText('0.2731')
 
+      if (onAPhone) await rateTable.getByRole('button', { name: /^EUR → PLN/ }).click()
       await page.getByRole('button', { name: 'Remove EUR → PLN at 2 Mar 2026, 12:00' }).click()
 
       await expect(rateRows).toHaveCount(1)
@@ -37,6 +38,7 @@ for (const screen of SCREENS) {
       await expect(rateRows).toHaveCount(1)
       await expect(rateTable).not.toContainText('EUR → PLN')
 
+      if (onAPhone) await rateTable.getByRole('button', { name: /^PLN → USD/ }).click()
       await page.getByRole('button', { name: 'Remove PLN → USD at 2 Mar 2026, 12:00' }).click()
       await expect(page.getByRole('heading', { name: 'Start with a rate.' })).toBeVisible()
     })

@@ -152,6 +152,9 @@ for (const screen of SCREENS) {
 
       await page.goto('/rates')
       const removeEurToPln = page.getByRole('button', { name: 'Remove EUR → PLN at 2 Mar 2026, 12:00' })
+      if (phoneMenu) {
+        await page.getByRole('list', { name: 'Your dated rates' }).getByRole('button', { name: /^EUR → PLN/ }).press('Enter')
+      }
       await removeEurToPln.focus()
       await page.keyboard.press('Enter')
       await expect(removeEurToPln).toHaveCount(0)

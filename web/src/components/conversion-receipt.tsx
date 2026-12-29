@@ -80,30 +80,28 @@ function StepsLabel({ receipt, onSteps }: { receipt: ConversionReceipt; onSteps:
   return receipt.legs.length === 1 ? 'Show the step' : 'Show the two steps'
 }
 
-function ResultOnAPhone({ receipt, anotherConversionHref }: { receipt: ConversionReceipt; anotherConversionHref: string }) {
+function ResultPages({ receipt }: { receipt: ConversionReceipt }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 md:hidden">
-      <Pager
-        label="Result"
-        pages={2}
-        controls={({ page, goTo }) => (
-          <Button size="commit" onClick={() => goTo(page === 0 ? 1 : 0)}>
-            <StepsLabel receipt={receipt} onSteps={page === 1} />
-          </Button>
-        )}
-      >
-        <PagerPage>
-          <ConvertedFigure receipt={receipt} />
-        </PagerPage>
-        <PagerPage>
-          <ConversionPath receipt={receipt} />
+    <Pager
+      label="Result"
+      pages={2}
+      flatFromTablet
+      controls={({ page, goTo }) => (
+        <Button size="commit" onClick={() => goTo(page === 0 ? 1 : 0)}>
+          <StepsLabel receipt={receipt} onSteps={page === 1} />
+        </Button>
+      )}
+    >
+      <PagerPage>
+        <ConvertedFigure receipt={receipt} />
+      </PagerPage>
+      <PagerPage className="md:mt-6 md:border-t md:border-rule md:pt-6">
+        <ConversionPath receipt={receipt} />
+        <div className="md:hidden">
           <SelectedRates receipt={receipt} />
-        </PagerPage>
-      </Pager>
-      <NestedCtaLink className="mt-auto w-full" href={anotherConversionHref}>
-        Another conversion
-      </NestedCtaLink>
-    </div>
+        </div>
+      </PagerPage>
+    </Pager>
   )
 }
 
@@ -125,12 +123,10 @@ export function ConversionReceiptView({
       <div className="grid gap-5.5 max-md:flex max-md:flex-1 max-md:flex-col md:grid-cols-[1.45fr_1fr]">
         <Bezel fullScreenOnPhone>
           <CardHeadOnPhone title="Here is how the amount moves." lede="Your conversion, step by step." />
-          <ResultOnAPhone receipt={receipt} anotherConversionHref={anotherConversionHref} />
-          <div className="max-md:hidden">
-            <ConvertedFigure receipt={receipt} />
-            <hr className="my-6 border-rule" />
-            <ConversionPath receipt={receipt} />
-          </div>
+          <ResultPages receipt={receipt} />
+          <NestedCtaLink className="mt-3 w-full md:hidden" href={anotherConversionHref}>
+            Another conversion
+          </NestedCtaLink>
         </Bezel>
         <Bezel className="max-md:hidden">
           <SelectedRates receipt={receipt} />

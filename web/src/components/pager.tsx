@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 import { keyedPage, pageNearest, showsDots } from '@/lib/pager-pages'
@@ -12,7 +12,7 @@ export interface PagerState {
 }
 
 export function PagerPage({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="pager-page" className={cn('w-full shrink-0 snap-start', className)} {...props} />
+  return <div data-slot="pager-page" className={cn('w-full shrink-0 snap-start md:w-auto', className)} {...props} />
 }
 
 function Dots({ page, pages }: { page: number; pages: number }) {
@@ -43,6 +43,7 @@ export function Pager({
   controls,
   trackClassName,
   trackStyle,
+  flatFromTablet = false,
 }: {
   label: string
   pages: number
@@ -50,7 +51,16 @@ export function Pager({
   controls?: (state: PagerState) => React.ReactNode
   trackClassName?: string
   trackStyle?: React.CSSProperties
+  flatFromTablet?: boolean
 }) {
+  const [onAPhone, setOnAPhone] = useState(true)
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 767px)')
+    const read = () => setOnAPhone(phone.matches)
+    read()
+    phone.addEventListener('change', read)
+    return () => phone.removeEventListener('change', read)
+  }, [])
   const scroller = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(0)
   const current = Math.min(page, pages - 1)
@@ -83,23 +93,23 @@ export function Pager({
       role="group"
       aria-roledescription="carousel"
       aria-label={label}
-      tabIndex={0}
+      tabIndex={flatFromTablet && !onAPhone ? undefined : 0}
       onKeyDown={onKeyDown}
       data-slot="pager"
-      className="flex min-h-0 flex-1 flex-col gap-3 focus-visible:outline-offset-4"
+      className={cn('flex min-h-0 flex-1 flex-col gap-3 focus-visible:outline-offset-4', flatFromTablet && 'md:block')}
     >
       <div
         ref={scroller}
         onScroll={onScroll}
         data-slot="pager-track"
-        className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn('flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', flatFromTablet && 'md:block md:overflow-visible')}
       >
-        <div className={cn('flex min-w-full', trackClassName)} style={trackStyle}>
+        <div className={cn('flex min-w-full', flatFromTablet && 'md:block', trackClassName)} style={trackStyle}>
           {children}
         </div>
       </div>
       {pages > 1 || controls ? (
-        <div className="flex flex-col items-center gap-3">
+        <div className={cn('flex flex-col items-center gap-3', flatFromTablet && 'md:hidden')}>
           {pages > 1 ? <Dots page={current} pages={pages} /> : null}
           {controls?.({ page: current, pages, goTo })}
         </div>

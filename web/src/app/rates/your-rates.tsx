@@ -11,7 +11,7 @@ import { Bezel } from '@/components/bezel'
 import { HowToBegin } from '@/components/how-to-begin'
 import { ExampleRatesNotice, Notice } from '@/components/notice'
 import { PageHead } from '@/components/page-head'
-import { RATES_PER_PAGE, RateFeed } from '@/components/rate-feed'
+import { RateFeed, useRatesPerPage } from '@/components/rate-feed'
 import { RateTable as RateTableView } from '@/components/rate-table'
 import { SectionHead } from '@/components/section-head'
 import { ChoiceChip } from '@/components/ui/choice-chip'
@@ -53,7 +53,7 @@ function RateChips({
   onChoose: (currency: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="Show rates that name" className="-mx-2 -mt-2 flex gap-2 overflow-x-auto p-2">
+    <div role="group" aria-label="Show rates that name" className="-mx-2 -mt-2 flex shrink-0 gap-2 overflow-x-auto p-2">
       <ChoiceChip chosen={chosen === null} onClick={() => onChoose(null)}>
         All
       </ChoiceChip>
@@ -66,8 +66,8 @@ function RateChips({
   )
 }
 
-function countLine(page: number, shown: number, all: number, currency: string | null): string {
-  const { first, last } = rangeOnPage(page, RATES_PER_PAGE, shown)
+function countLine(page: number, perPage: number, shown: number, all: number, currency: string | null): string {
+  const { first, last } = rangeOnPage(page, perPage, shown)
   const span = `Rates ${first}–${last} of ${shown}`
   return currency === null ? span : `${span} naming ${currency} (${all} kept)`
 }
@@ -86,24 +86,26 @@ function PhoneRates({
   onRemove: (rate: DatedRate) => void
 }) {
   const [opened, setOpened] = useState<DatedRate | null>(null)
+  const perPage = useRatesPerPage()
   const opener = useRef<HTMLElement | null>(null)
   const chips = currencyChipsOf(rates)
   const chosen = chosenCurrency !== null && chips.includes(chosenCurrency) ? chosenCurrency : null
   const shown = chosen === null ? rates : ratesNaming(rates, chosen)
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 md:hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 short:gap-2 md:hidden">
       {chips.length >= MINIMUM_CHIPS_TO_NARROW ? <RateChips chips={chips} chosen={chosen} onChoose={onChoose} /> : null}
       <RateFeed
-        key={chosen ?? 'all'}
+        key={`${chosen ?? 'all'}-${perPage}`}
         ref={feedRef}
         rates={shown}
+        perPage={perPage}
         onOpen={(rate, row) => {
           opener.current = row
           setOpened(rate)
         }}
         controls={({ page }) => (
           <p role="status" className="text-label-lg tabular-nums">
-            {countLine(page, shown.length, rates.length, chosen)}
+            {countLine(page, perPage, shown.length, rates.length, chosen)}
           </p>
         )}
       />

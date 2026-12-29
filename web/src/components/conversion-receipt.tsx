@@ -17,12 +17,12 @@ function pathOf(receipt: ConversionReceipt): string[] {
 function SelectedRates({ receipt }: { receipt: ConversionReceipt }) {
   return (
     <>
-      <h2 className="text-title">The selected rates</h2>
+      <h2 className="text-title tiny:sr-only">The selected rates</h2>
       <ul aria-label="Selected rates">
         {receipt.legs.map((leg) => (
           <li
             key={`${leg.from}-${leg.to}`}
-            className="flex items-center justify-between gap-2.5 border-b border-rule py-4.5 max-md:py-2 last:border-b-0 md:gap-4.5"
+            className="flex items-center justify-between gap-2.5 border-b border-rule py-4.5 max-md:py-2 tiny:py-1 last:border-b-0 md:gap-4.5"
           >
             <div>
               <strong className="font-semibold">
@@ -60,12 +60,12 @@ function ConvertedFigure({ receipt }: { receipt: ConversionReceipt }) {
 function ConversionPath({ receipt }: { receipt: ConversionReceipt }) {
   return (
     <>
-      <h2 className="text-title">The conversion path</h2>
-      <ol aria-label="Conversion path" className="flex flex-wrap items-center justify-center gap-3.5 py-8.5 max-md:gap-2 max-md:py-4">
+      <h2 className="text-title short:sr-only">The conversion path</h2>
+      <ol aria-label="Conversion path" className="flex flex-wrap items-center justify-center gap-3.5 py-8.5 max-md:gap-2 max-md:py-4 short:py-2">
         {pathOf(receipt).map((node, step) => (
           <li key={step} className="flex min-w-0 items-center gap-3.5 max-md:gap-2">
             {step > 0 ? <span aria-hidden="true">→</span> : null}
-            <span className="min-w-0 rounded-node bg-primary-container px-5.75 py-4.5 text-caption font-semibold text-on-primary-container tabular-nums wrap-anywhere max-md:px-3 max-md:py-2.5">
+            <span className="min-w-0 rounded-node bg-primary-container px-5.75 py-4.5 text-caption font-semibold text-on-primary-container tabular-nums wrap-anywhere max-md:px-3 max-md:py-2.5 short:bg-transparent short:p-0">
               {node}
             </span>
           </li>
@@ -124,7 +124,7 @@ export function ConversionReceiptView({
         <Bezel fullScreenOnPhone>
           <CardHeadOnPhone title="Here is how the amount moves." lede="Your conversion, step by step." />
           <ResultPages receipt={receipt} />
-          <NestedCtaLink className="mt-3 w-full md:hidden" href={anotherConversionHref}>
+          <NestedCtaLink className="mt-3 w-full short:mt-2 md:hidden" href={anotherConversionHref}>
             Another conversion
           </NestedCtaLink>
         </Bezel>

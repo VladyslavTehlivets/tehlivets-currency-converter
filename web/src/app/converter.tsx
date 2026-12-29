@@ -9,6 +9,7 @@ import { checkConversionDraft, type ConversionDraft } from '@/lib/draft-checks'
 import { localInputFromMoment, localInputNow, momentFromLocalInput } from '@/lib/moments'
 import { THE_WORKSHEET_DID_NOT_ANSWER } from '@/lib/refusal-copy'
 import { conversionRequestIn, RATES_ROUTE, refusalsIn, resultHref } from '@/lib/routes'
+import { cn } from '@/lib/utils'
 import { listRates, type Refusal } from '@/lib/worksheet-api'
 import { Bezel } from '@/components/bezel'
 import { ConversionForm } from '@/components/conversion-form'
@@ -35,8 +36,8 @@ function firstDraft(choices: string[], query: URLSearchParams): ConversionDraft 
   }
 }
 
-function ExampleNoticeOnPhone() {
-  return <Notice className="my-0 mt-3 md:hidden">Your worksheet uses rates you provide. Example rates, not market quotes.</Notice>
+function ExampleNoticeOnPhone({ besideRefusals }: { besideRefusals: boolean }) {
+  return <Notice className={cn('my-0 mt-3 short:mt-2 short:py-2 md:hidden', besideRefusals && 'short:hidden')}><span className="short:hidden">Your worksheet uses rates you provide. </span>Example rates, not market quotes.</Notice>
 }
 
 export function Converter() {
@@ -84,7 +85,7 @@ export function Converter() {
       ) : (
         <FormWaiting label="Loading your conversion" />
       )}
-      {trouble ? null : <ExampleNoticeOnPhone />}
+      {trouble ? null : <ExampleNoticeOnPhone besideRefusals={refusals.length > 0} />}
     </>
   )
 
@@ -105,7 +106,7 @@ export function Converter() {
           <div className="max-md:hidden">
             <Eyebrow>A clear conversion worksheet</Eyebrow>
           </div>
-          <h1 className="max-w-[15ch] text-display-lg">
+          <h1 className="max-w-[15ch] text-display-lg short:sr-only">
             Every amount. <br />
             A visible path.
           </h1>
@@ -118,9 +119,11 @@ export function Converter() {
             </NestedCtaLink>
           </div>
         </div>
-        <div className="relative isolate min-w-0 max-md:flex max-md:flex-1 max-md:flex-col before:absolute before:inset-x-0 before:-inset-y-[12%] before:pointer-events-none before:-z-10 before:bg-(image:--gradient-halo) before:content-['']">
+        <div className="relative isolate min-w-0 max-md:w-full max-md:flex max-md:flex-1 max-md:flex-col before:absolute before:inset-x-0 before:-inset-y-[12%] before:pointer-events-none before:-z-10 before:bg-(image:--gradient-halo) before:content-['']">
           <Bezel fullScreenOnPhone>
-            <Eyebrow>Your conversion</Eyebrow>
+            <div className="short:hidden">
+              <Eyebrow>Your conversion</Eyebrow>
+            </div>
             {workingSurface}
           </Bezel>
         </div>

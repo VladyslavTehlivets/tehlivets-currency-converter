@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { motionHasSettled, NINE_SCREENS, visitEachScreen, type ScreenState } from './nine-screens'
-import { EUR_TO_PLN, holdInTheBrowser, plantWorksheet, PLN_TO_USD, type PlantedRate } from './worksheet'
+import { EUR_TO_PLN, holdInTheBrowser, plantWorksheet, PLN_TO_USD, resultRoute, type PlantedRate } from './worksheet'
 
 const PHONE = { width: 390, height: 844 }
+// Safari with its bars leaves about 664px of a 390x844 phone.
+const PHONES = [PHONE, { width: 390, height: 664 }, { width: 375, height: 553 }, { width: 360, height: 640 }]
 const THUMB_PX = 44
 const LEAST_TEXT_PX = 14
 
@@ -20,6 +22,15 @@ const MORE_SCREENS: ScreenState[] = [
       await holdInTheBrowser(page, worksheetKey)
       await page.goto('/rates')
       await expect(page.getByRole('list', { name: 'Your dated rates' })).toBeVisible()
+    },
+  },
+  {
+    name: 'result-with-a-long-amount',
+    open: async (page, request) => {
+      const { worksheetKey } = await plantWorksheet(request, [EUR_TO_PLN, PLN_TO_USD])
+      await holdInTheBrowser(page, worksheetKey)
+      await page.goto(resultRoute('123456789.55', 'EUR', 'USD'))
+      await expect(page.getByRole('heading', { name: 'Here is how the amount moves.' })).toBeVisible()
     },
   },
   {
@@ -82,22 +93,36 @@ async function controlsBelowAThumb(page: Page, thumb: number) {
 
 test.use({ viewport: PHONE })
 
-test('every phone screen fits one 390x844 viewport with overflow visible', async ({ browser, request }) => {
-  const spills: string[] = []
-  await visitEachScreen(
-    browser,
-    request,
-    { viewport: PHONE },
-    async (page, screen) => {
-      await motionHasSettled(page)
-      const height = await howFarThePageScrolls(page)
-      if (height.scrolled > height.visible) spills.push(`${screen.name} is ${height.scrolled}px tall in ${height.visible}px`)
-      if (height.hidden) spills.push(`${screen.name} hides its overflow`)
-    },
-    [...NINE_SCREENS, ...MORE_SCREENS],
-  )
-  expect(spills).toEqual([])
-})
+async function actionsBehindTheDock(page: Page) {
+  return page.evaluate(() => {
+    const dock = document.querySelector('nav[aria-label="Sections"]')!.getBoundingClientRect()
+    return Array.from(document.querySelectorAll('main button, main a[href], main input, main select')).flatMap((control) => {
+      const box = control.getBoundingClientRect()
+      const name = control.getAttribute('aria-label') ?? control.textContent?.trim().slice(0, 30) ?? control.tagName
+      return box.width > 1 && box.height > 1 && box.bottom > dock.top ? [`${name} is behind the dock`] : []
+    })
+  })
+}
+
+for (const phone of PHONES) {
+  test(`every phone screen fits one ${phone.width}x${phone.height} viewport with overflow visible`, async ({ browser, request }) => {
+    const spills: string[] = []
+    await visitEachScreen(
+      browser,
+      request,
+      { viewport: phone },
+      async (page, screen) => {
+        await motionHasSettled(page)
+        const height = await howFarThePageScrolls(page)
+        if (height.scrolled > height.visible) spills.push(`${screen.name} is ${height.scrolled}px tall in ${height.visible}px`)
+        for (const spill of await actionsBehindTheDock(page)) spills.push(`${screen.name}: ${spill}`)
+        if (height.hidden) spills.push(`${screen.name} hides its overflow`)
+      },
+      [...NINE_SCREENS, ...MORE_SCREENS],
+    )
+    expect(spills).toEqual([])
+  })
+}
 
 test('no phone screen has text under 14px or a control under 44px', async ({ browser, request }) => {
   const failures: string[] = []

@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 import { shortMoment } from '@/lib/moments'
 import { pageCountOf } from '@/lib/pager-pages'
 import type { DatedRate } from '@/lib/worksheet-api'
@@ -5,7 +7,25 @@ import { Pager, type PagerState } from '@/components/pager'
 import { cn } from '@/lib/utils'
 import { ListRow } from '@/components/ui/list-row'
 
-export const RATES_PER_PAGE = 4
+const ROWS_BY_HEIGHT = [
+  { query: '(max-height: 600px)', rows: 2 },
+  { query: '(max-height: 650px)', rows: 3 },
+]
+const MOST_ROWS = 4
+
+function rowsThatFit(): number {
+  return ROWS_BY_HEIGHT.find(({ query }) => window.matchMedia(query).matches)?.rows ?? MOST_ROWS
+}
+
+function whenTheHeightTurns(tell: () => void): () => void {
+  const heights = ROWS_BY_HEIGHT.map(({ query }) => window.matchMedia(query))
+  heights.forEach((height) => height.addEventListener('change', tell))
+  return () => heights.forEach((height) => height.removeEventListener('change', tell))
+}
+
+export function useRatesPerPage(): number {
+  return useSyncExternalStore(whenTheHeightTurns, rowsThatFit, () => MOST_ROWS)
+}
 
 function ChevronMark() {
   return (
@@ -17,27 +37,29 @@ function ChevronMark() {
 
 export function RateFeed({
   rates,
+  perPage,
   onOpen,
   controls,
   ref,
 }: {
   rates: DatedRate[]
+  perPage: number
   onOpen: (rate: DatedRate, opener: HTMLElement) => void
   controls: (state: PagerState) => React.ReactNode
   ref: React.Ref<HTMLUListElement>
 }) {
-  const pages = pageCountOf(rates.length, RATES_PER_PAGE)
+  const pages = pageCountOf(rates.length, perPage)
   return (
     <Pager label="Your rates" pages={pages} controls={controls} trackStyle={{ minWidth: `${pages * 100}%` }}>
       <ul
         ref={ref}
         tabIndex={-1}
         aria-label="Your dated rates"
-        className="grid w-full grid-flow-col grid-rows-[repeat(4,60px)] auto-cols-[calc(100%/var(--pages))] focus-visible:outline-none"
-        style={{ '--pages': pages } as React.CSSProperties}
+        className="grid w-full grid-flow-col grid-rows-[repeat(var(--rows),60px)] auto-cols-[calc(100%/var(--pages))] focus-visible:outline-none"
+        style={{ '--pages': pages, '--rows': perPage } as React.CSSProperties}
       >
         {rates.map((rate, at) => (
-          <li key={rate.id} className={cn('py-1', at % RATES_PER_PAGE === 0 && 'snap-start')}>
+          <li key={rate.id} className={cn('py-1', at % perPage === 0 && 'snap-start')}>
             <ListRow onClick={(event) => onOpen(rate, event.currentTarget)}>
               <span className="min-w-0">
                 <strong className="block font-semibold">

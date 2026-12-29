@@ -89,7 +89,7 @@ export function Pager({
   }
 
   return (
-    <div data-slot="pager" className={cn('flex min-h-0 flex-1 flex-col gap-3', flatFromTablet && 'md:block')}>
+    <div data-slot="pager" className={cn('flex min-h-0 flex-1 flex-col gap-3 short:gap-2', flatFromTablet && 'md:block')}>
       <div
         ref={scroller}
         role="group"
@@ -106,7 +106,7 @@ export function Pager({
         </div>
       </div>
       {pages > 1 || controls ? (
-        <div className={cn('flex flex-col items-center gap-3', flatFromTablet && 'md:hidden')}>
+        <div className={cn('flex flex-col items-center gap-3 short:min-h-11 short:flex-row short:justify-center', flatFromTablet && 'md:hidden')}>
           {pages > 1 ? <Dots page={current} pages={pages} /> : null}
           {controls?.({ page: current, pages, goTo })}
         </div>

@@ -38,6 +38,7 @@
   --color-placeholder: #e5e8df;
   --color-rule: #d4d8d077;
   --color-glass: #ffffffa8;
+  --color-scrim: #22252840;
   --color-quiet-fill: #fff9;
   --color-menu: #faf9f3fa;
   --color-provider-door: #ffffff;
@@ -155,6 +156,9 @@
     --text-metric: 42px;
     --text-brand: 19px;
     --text-lead: 17px;
+    --text-caption: 14px;
+    --text-fine: 14px;
+    --text-eyebrow: 14px;
     --radius-bezel: 33px;
     --radius-core: var(--radius-md);
     --spacing-bezel: 6px;

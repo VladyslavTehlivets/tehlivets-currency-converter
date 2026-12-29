@@ -2,6 +2,8 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
+import { shortMoment } from '@/lib/moments'
+import { rangeOnPage } from '@/lib/pager-pages'
 import { currencyChipsOf, rateBookAfterRemoval, rateBookOf, ratesNaming, type RateBook } from '@/lib/rate-book'
 import { METHOD_ROUTE, RATE_ADD_ROUTE } from '@/lib/routes'
 import { listRates, removeRate, type DatedRate } from '@/lib/worksheet-api'
@@ -9,18 +11,20 @@ import { Bezel } from '@/components/bezel'
 import { HowToBegin } from '@/components/how-to-begin'
 import { ExampleRatesNotice, Notice } from '@/components/notice'
 import { PageHead } from '@/components/page-head'
-import { RateFeed } from '@/components/rate-feed'
+import { RATES_PER_PAGE, RateFeed } from '@/components/rate-feed'
 import { RateTable as RateTableView } from '@/components/rate-table'
 import { SectionHead } from '@/components/section-head'
 import { ChoiceChip } from '@/components/ui/choice-chip'
 import { NestedCtaLink } from '@/components/ui/nested-cta'
+import { Button } from '@/components/ui/button'
+import { Sheet } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const RateTable = memo(RateTableView)
 
 function RatesWaiting() {
   return (
-    <div role="status" aria-label="Loading your rates">
+    <div role="status" aria-label="Loading your rates" className="max-md:flex max-md:flex-1 max-md:flex-col">
       <div className="max-md:hidden">
         <Bezel>
           <Skeleton />
@@ -28,12 +32,12 @@ function RatesWaiting() {
           <Skeleton />
         </Bezel>
       </div>
-      <div className="flex flex-col gap-(--stack-gap) md:hidden">
-        {[0, 1, 2].map((bone) => (
-          <Bezel key={bone}>
-            <Skeleton className="my-2" />
-          </Bezel>
-        ))}
+      <div className="flex flex-1 flex-col md:hidden">
+        <Bezel fullScreenOnPhone>
+          <Skeleton />
+          <Skeleton />
+          <Skeleton />
+        </Bezel>
       </div>
     </div>
   )
@@ -49,7 +53,7 @@ function RateChips({
   onChoose: (currency: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="Show rates that name" className="-mx-1.75 -mt-1.75 mb-2.25 flex gap-2 overflow-x-auto p-1.75">
+    <div role="group" aria-label="Show rates that name" className="-mx-2 -mt-2 flex gap-2 overflow-x-auto p-2">
       <ChoiceChip chosen={chosen === null} onClick={() => onChoose(null)}>
         All
       </ChoiceChip>
@@ -62,9 +66,10 @@ function RateChips({
   )
 }
 
-function countLine(shown: number, all: number, currency: string | null): string {
-  if (currency === null) return `${all} ${all === 1 ? 'rate' : 'rates'}`
-  return `${shown} of ${all} rates name ${currency}`
+function countLine(page: number, shown: number, all: number, currency: string | null): string {
+  const { first, last } = rangeOnPage(page, RATES_PER_PAGE, shown)
+  const span = `Rates ${first}–${last} of ${shown}`
+  return currency === null ? span : `${span} naming ${currency} (${all} kept)`
 }
 
 function PhoneRates({
@@ -77,20 +82,55 @@ function PhoneRates({
   rates: DatedRate[]
   chosenCurrency: string | null
   onChoose: (currency: string | null) => void
-  feedRef: React.Ref<HTMLUListElement>
+  feedRef: React.RefObject<HTMLUListElement | null>
   onRemove: (rate: DatedRate) => void
 }) {
+  const [opened, setOpened] = useState<DatedRate | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const chips = currencyChipsOf(rates)
   const chosen = chosenCurrency !== null && chips.includes(chosenCurrency) ? chosenCurrency : null
   const shown = chosen === null ? rates : ratesNaming(rates, chosen)
   return (
-    <div className="md:hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 md:hidden">
       {chips.length >= MINIMUM_CHIPS_TO_NARROW ? <RateChips chips={chips} chosen={chosen} onChoose={onChoose} /> : null}
-      <p role="status" className="mb-3">
-        {countLine(shown.length, rates.length, chosen)}
-      </p>
-      <RateFeed ref={feedRef} rates={shown} onRemove={onRemove} />
-      <ExampleRatesNotice />
+      <RateFeed
+        key={chosen ?? 'all'}
+        ref={feedRef}
+        rates={shown}
+        onOpen={(rate, row) => {
+          opener.current = row
+          setOpened(rate)
+        }}
+        controls={({ page }) => (
+          <p role="status" className="text-label-lg tabular-nums">
+            {countLine(page, shown.length, rates.length, chosen)}
+          </p>
+        )}
+      />
+      <NestedCtaLink className="mt-auto w-full" href={RATE_ADD_ROUTE}>
+        Add a rate
+      </NestedCtaLink>
+      <Sheet
+        open={opened !== null}
+        focusAfterClose={() => (opener.current?.isConnected ? opener.current : feedRef.current)}
+        onOpenChange={(open) => !open && setOpened(null)}
+        title={opened ? `${opened.from} → ${opened.to}` : ''}
+        description={opened ? `${opened.rate} · ${shortMoment(opened.ratedAt)}` : ''}
+      >
+        {opened ? (
+          <Button
+            size="commit"
+            className="w-full"
+            aria-label={`Remove ${opened.from} → ${opened.to} at ${shortMoment(opened.ratedAt)}`}
+            onClick={() => {
+              onRemove(opened)
+              setOpened(null)
+            }}
+          >
+            Remove
+          </Button>
+        ) : null}
+      </Sheet>
     </div>
   )
 }
@@ -146,16 +186,18 @@ export function YourRates() {
             <RateTable ref={rateTable} rates={book.rates} onRemove={remove} />
             <ExampleRatesNotice />
           </Bezel>
-          <PhoneRates
-            rates={book.rates}
-            chosenCurrency={chosenCurrency}
-            onChoose={setChosenCurrency}
-            feedRef={rateFeed}
-            onRemove={remove}
-          />
+          <Bezel fullScreenOnPhone className="md:hidden">
+            <PhoneRates
+              rates={book.rates}
+              chosenCurrency={chosenCurrency}
+              onChoose={setChosenCurrency}
+              feedRef={rateFeed}
+              onRemove={remove}
+            />
+          </Bezel>
         </>
       ) : null}
-      <section className="py-12 md:py-20">
+      <section className="py-12 max-md:hidden md:py-20">
         <SectionHead title="Direction matters." lede="A rate from USD to PLN does not supply the reverse direction." />
         <NestedCtaLink tone="secondary" href={METHOD_ROUTE}>
           How selection works

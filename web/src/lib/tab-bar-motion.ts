@@ -104,7 +104,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000
 export function lensTransform(
   spring: SpringState,
   lift: SpringState,
-  options: { still: boolean; cellPx: number; cells: number },
+  options: { still: boolean; cellPx: number; cells: number; rects?: CellRect[] },
 ) {
   const last = options.cells - 1
   let x = spring.x
@@ -118,7 +118,41 @@ export function lensTransform(
   }
   const stretch = options.still ? { x: 1, y: 1 } : stretchOf(spring.v * options.cellPx)
   const scale = options.still ? 1 : lift.x
-  return `translateX(${round(x * 100)}%) scale(${round(scale * squeeze * stretch.x)}, ${round(scale * stretch.y)})`
+  const shift = options.rects ? `${round(lensPlacement(spring.x, options.rects).left)}px` : `${round(x * 100)}%`
+  return `translateX(${shift}) scale(${round(scale * squeeze * stretch.x)}, ${round(scale * stretch.y)})`
+}
+
+export type CellRect = { left: number; width: number }
+
+const lerp = (from: number, to: number, k: number) => from + (to - from) * k
+
+function between(rects: CellRect[], x: number, read: (rect: CellRect) => number) {
+  const last = rects.length - 1
+  const at = Math.max(0, Math.min(last, x))
+  const i = Math.min(last - 1, Math.floor(at))
+  if (last === 0) return read(rects[0]!)
+  return lerp(read(rects[i]!), read(rects[i + 1]!), at - i)
+}
+
+// Where the lens stands in px over cells of unequal width: both its left edge and its width follow the cells it covers
+export function lensPlacement(x: number, rects: CellRect[]) {
+  const last = rects.length - 1
+  const inside = Math.max(0, Math.min(last, x))
+  const left = between(rects, x, (rect) => rect.left)
+  const width = between(rects, x, (rect) => rect.width)
+  const past = x < 0 ? x / 2 : x > last ? (x - last) / 2 : 0
+  const edge = x < 0 ? rects[0]! : rects[last]!
+  return { left: left + (inside === x ? 0 : past * edge.width), width }
+}
+
+// The finger's place in cells: a straight line between the centres of the cells
+export function cellAt(px: number, rects: CellRect[]) {
+  const centres = rects.map((rect) => rect.left + rect.width / 2)
+  const last = centres.length - 1
+  if (px <= centres[0]!) return (px - centres[0]!) / rects[0]!.width
+  if (px >= centres[last]!) return last + (px - centres[last]!) / rects[last]!.width
+  const i = centres.findIndex((centre, at) => at < last && px < centres[at + 1]! && px >= centre)
+  return i + (px - centres[i]!) / (centres[i + 1]! - centres[i]!)
 }
 
 export type PressEvent = {

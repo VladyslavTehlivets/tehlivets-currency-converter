@@ -35,6 +35,10 @@ function firstDraft(choices: string[], query: URLSearchParams): ConversionDraft 
   }
 }
 
+function ExampleNoticeOnPhone() {
+  return <Notice className="my-0 mt-3 md:hidden">Your worksheet uses rates you provide. Example rates, not market quotes.</Notice>
+}
+
 export function Converter() {
   const query = useSearchParams()
   const router = useRouter()
@@ -80,6 +84,7 @@ export function Converter() {
       ) : (
         <FormWaiting label="Loading your conversion" />
       )}
+      {trouble ? null : <ExampleNoticeOnPhone />}
     </>
   )
 
@@ -88,14 +93,14 @@ export function Converter() {
     return (
       <>
         <PageHead title={refusedHeading.title} lede={refusedHeading.lede} />
-        <Bezel>{workingSurface}</Bezel>
+        <Bezel fullScreenOnPhone>{workingSurface}</Bezel>
       </>
     )
   }
 
   return (
     <>
-      <section className="grid items-center gap-11 pt-4 pb-10 md:min-h-142.5 md:grid-cols-[1.02fr_1fr] md:gap-8.75 md:pt-0 md:pb-25 lg:gap-17.5">
+      <section className="grid items-center gap-11 max-md:flex max-md:flex-1 max-md:flex-col max-md:gap-(--stack-gap) pt-4 max-md:pt-1 pb-10 max-md:pb-0 md:min-h-142.5 md:grid-cols-[1.02fr_1fr] md:gap-8.75 md:pt-0 md:pb-25 lg:gap-17.5">
         <div className="min-w-0">
           <div className="max-md:hidden">
             <Eyebrow>A clear conversion worksheet</Eyebrow>
@@ -104,7 +109,7 @@ export function Converter() {
             Every amount. <br />
             A visible path.
           </h1>
-          <p className="mt-5.5 max-w-[43ch] text-lead md:mt-6.5">
+          <p className="mt-5.5 max-w-[43ch] text-lead max-md:hidden md:mt-6.5">
             Choose an amount and a date. Follow the rate selection and each step through the base currency.
           </p>
           <div className="mt-7.5 flex flex-wrap max-md:hidden items-center gap-2.5 md:gap-3.5">
@@ -113,15 +118,15 @@ export function Converter() {
             </NestedCtaLink>
           </div>
         </div>
-        <div className="relative isolate min-w-0 before:absolute before:inset-x-0 before:-inset-y-[12%] before:pointer-events-none before:-z-10 before:bg-(image:--gradient-halo) before:content-['']">
-          <Bezel>
+        <div className="relative isolate min-w-0 max-md:flex max-md:flex-1 max-md:flex-col before:absolute before:inset-x-0 before:-inset-y-[12%] before:pointer-events-none before:-z-10 before:bg-(image:--gradient-halo) before:content-['']">
+          <Bezel fullScreenOnPhone>
             <Eyebrow>Your conversion</Eyebrow>
             {workingSurface}
           </Bezel>
         </div>
       </section>
-      <Notice>Your worksheet uses rates you provide. These are example rates, not current market quotes.</Notice>
-      <section className="py-12 md:py-20">
+      <Notice className="max-md:hidden">Your worksheet uses rates you provide. These are example rates, not current market quotes.</Notice>
+      <section className="py-12 max-md:hidden md:py-20">
         <SectionHead title="See what the number means." lede="Keep the amount, date, and selected rate together." />
         <div className="grid gap-5.5 md:grid-cols-2">
           <Bezel>

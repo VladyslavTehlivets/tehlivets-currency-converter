@@ -13,6 +13,9 @@ import {
   advanceLens,
   atRest,
   banded,
+  cellAt,
+  type CellRect,
+  lensPlacement,
   blocksClick,
   lensTransform,
   nearestTab,
@@ -37,7 +40,7 @@ export type PointerSample = PressEvent & {
   timeStamp: number
 }
 
-export type LensView = { transform: string; visible: boolean; tints: number[] }
+export type LensView = { transform: string; visible: boolean; tints: number[]; width?: number }
 
 export type TabBarEnv = {
   cells: number
@@ -47,7 +50,7 @@ export type TabBarEnv = {
   cancelLater: (id: number) => void
   reducedMotion: () => boolean
   vibrate: (ms: number) => void
-  bar: () => { top: number; width: number }
+  bar: () => { top: number; width: number; left?: number; cells?: CellRect[] }
   paint: (view: LensView) => void
   press: (cell: number | null) => void
   go: (cell: number) => void
@@ -57,6 +60,9 @@ type Drag = {
   pointerId: number
   pressed: number
   x0: number
+  grab: number
+  left: number
+  cells?: CellRect[]
   barTop: number
   cell: number
   moved: boolean
@@ -105,12 +111,15 @@ export function createTabBarLens(env: TabBarEnv, firstSection: number) {
     const visible = shown()
     const { spring, lift } = lens
     const inBar = Math.max(0, Math.min(last, spring.x))
+    const bar = env.bar()
     env.paint({
       transform: lensTransform(spring, lift, {
         still: env.reducedMotion(),
-        cellPx: env.bar().width / env.cells,
+        cellPx: bar.width / env.cells,
         cells: env.cells,
+        rects: bar.cells,
       }),
+      width: bar.cells ? lensPlacement(spring.x, bar.cells).width : undefined,
       visible,
       tints: Array.from({ length: env.cells }, (_, cell) => (visible ? tintOf(inBar, cell) : 0)),
     })
@@ -255,6 +264,9 @@ export function createTabBarLens(env: TabBarEnv, firstSection: number) {
         pointerId: event.pointerId,
         pressed: at,
         x0: event.clientX,
+        left: bar.left ?? 0,
+        cells: bar.cells,
+        grab: bar.cells ? cellAt(event.clientX - (bar.left ?? 0), bar.cells) : 0,
         barTop: bar.top,
         cell: bar.width / env.cells,
         moved: false,
@@ -289,7 +301,7 @@ export function createTabBarLens(env: TabBarEnv, firstSection: number) {
       }
       d.samples.push({ x: event.clientX, t: event.timeStamp })
       if (d.samples.length > 8) d.samples.shift()
-      d.finger = d.pressed + dx / d.cell
+      d.finger = d.cells ? d.pressed + cellAt(event.clientX - d.left, d.cells) - d.grab : d.pressed + dx / d.cell
       lens = { ...lens, target: banded(d.finger, last), config: SPRING_CATCH_UP }
       const near = nearestTab(d.finger, last)
       if (near !== heading) {

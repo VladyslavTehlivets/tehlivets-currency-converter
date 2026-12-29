@@ -8,7 +8,7 @@ export function HowToBegin() {
     <>
       <PageHead title="Start with a rate." lede="Your worksheet has no rates yet." insideCardOnPhone />
       <Bezel fullScreenOnPhone>
-        <CardHeadOnPhone title="Start with a rate." lede="Your worksheet has no rates yet." />
+        <CardHeadOnPhone title="Start with a rate." lede="Your worksheet has no rates yet." keepLede />
         <div className="flex min-h-82.5 flex-col items-center justify-center gap-4 text-center">
           <div
             aria-hidden="true"

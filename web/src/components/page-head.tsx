@@ -13,25 +13,26 @@ export function PageHead({
 }) {
   return (
     <header
-      className={`mt-3 mb-7 flex flex-col items-start gap-5.5 md:mb-9.5 md:flex-row md:items-end md:justify-between ${insideCardOnPhone ? 'max-md:hidden' : ''}`}
+      className={`mt-3 max-md:mt-1 mb-7 max-md:mb-(--stack-gap) flex flex-col items-start gap-5.5 md:mb-9.5 md:flex-row md:items-end md:justify-between ${insideCardOnPhone ? 'max-md:hidden' : ''}`}
     >
       <div>
-        <div className="max-md:hidden">
-          <Eyebrow>Follow the amount. Understand the rate.</Eyebrow>
-        </div>
+        <Eyebrow>
+          <span className="max-md:hidden">Follow the amount. Understand the rate.</span>
+          <span className="md:hidden">Follow the amount</span>
+        </Eyebrow>
         <h1 className="max-w-[24ch] text-page-title">{title}</h1>
-        <p className="mt-3.5">{lede}</p>
+        <p className="mt-3.5 max-md:hidden">{lede}</p>
       </div>
-      {action}
+      <div className="max-md:hidden">{action}</div>
     </header>
   )
 }
 
-export function CardHeadOnPhone({ title, lede }: { title: string; lede: string }) {
+export function CardHeadOnPhone({ title, lede, keepLede = false }: { title: string; lede: string; keepLede?: boolean }) {
   return (
-    <div className="mb-5 md:hidden">
+    <div className="mb-4 md:hidden">
       <h1 className="text-headline-lg">{title}</h1>
-      <p className="mt-2">{lede}</p>
+      <p className={`mt-2 ${keepLede ? '' : 'max-md:hidden'}`}>{lede}</p>
     </div>
   )
 }

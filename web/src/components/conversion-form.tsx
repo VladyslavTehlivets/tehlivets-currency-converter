@@ -29,6 +29,7 @@ export function ConversionForm({
   return (
     <form
       noValidate
+      className="max-md:flex max-md:flex-1 max-md:flex-col"
       aria-label="Your conversion"
       onSubmit={(event) => {
         event.preventDefault()
@@ -77,7 +78,7 @@ export function ConversionForm({
         />
       </FormField>
       <FormError message={onTheForm} />
-      <NestedCtaButton>Convert amount</NestedCtaButton>
+      <NestedCtaButton className="max-md:mt-auto max-md:w-full">Convert amount</NestedCtaButton>
     </form>
   )
 }

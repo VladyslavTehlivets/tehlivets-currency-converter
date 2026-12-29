@@ -4,13 +4,17 @@ import { EUR_TO_PLN, holdInTheBrowser, plantWorksheet, PLN_TO_USD } from './work
 
 test.use({ viewport: { width: 390, height: 844 } })
 
-test('a phone shows each rate as a card with its own remove action', async ({ page, request }) => {
+test('a phone shows each rate as a row that opens its remove action in a sheet', async ({ page, request }) => {
   const { worksheetKey } = await plantWorksheet(request, [EUR_TO_PLN, PLN_TO_USD])
   await holdInTheBrowser(page, worksheetKey)
   await page.goto('/rates')
   const feed = page.getByRole('list', { name: 'Your dated rates' })
   await expect(feed.getByRole('listitem')).toHaveCount(2)
-  await expect(feed.getByRole('button', { name: /^Remove EUR → PLN/ })).toBeVisible()
+  await feed.getByRole('button', { name: /^EUR → PLN/ }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^Remove EUR → PLN/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(feed.getByRole('button', { name: /^EUR → PLN/ })).toBeFocused()
   await expect(page.getByRole('table')).toBeHidden()
 })
 
@@ -21,7 +25,7 @@ test('a currency chip narrows the rates to that currency', async ({ page, reques
   const feed = page.getByRole('list', { name: 'Your dated rates' })
   await page.getByRole('button', { name: 'USD', exact: true }).click()
   await expect(feed.getByRole('listitem')).toHaveCount(1)
-  await expect(page.getByRole('status').filter({ hasText: 'rates name USD' })).toHaveText('1 of 2 rates name USD')
+  await expect(page.getByRole('status').filter({ hasText: 'naming USD' })).toHaveText('Rates 1–1 of 1 naming USD (2 kept)')
   await page.getByRole('button', { name: 'USD', exact: true }).click()
   await expect(feed.getByRole('listitem')).toHaveCount(2)
 })

@@ -6,11 +6,13 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { CONVERT_ROUTE } from '@/lib/routes'
 import { NestedCtaLink } from '@/components/ui/nested-cta'
-import { reachesAThumb } from '@/components/ui/thumb-reach'
+import { SIGN_IN_ROUTE, signInHref } from '@/lib/sign-in'
+import { aThumbTall, reachesAThumb } from '@/components/ui/thumb-reach'
 import { PRIMARY_LINKS } from '@/components/shell/primary-links'
 
 export function SiteHeader() {
   const currentRoute = usePathname()
+  const onSignIn = currentRoute === SIGN_IN_ROUTE
   return (
     <header
       data-glass
@@ -43,6 +45,13 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
+      <Link
+        href={onSignIn ? SIGN_IN_ROUTE : signInHref(currentRoute)}
+        aria-current={onSignIn ? 'page' : undefined}
+        className={cn(aThumbTall, 'inline-flex shrink-0 items-center rounded-full bg-primary-container px-4 text-label-lg font-semibold whitespace-nowrap text-on-primary-container md:hidden')}
+      >
+        Sign in
+      </Link>
       <NestedCtaLink href={CONVERT_ROUTE} className="max-md:hidden">
         Explore
       </NestedCtaLink>

@@ -61,7 +61,7 @@ export function SignInView() {
   const notice = doorAvailable ? arrivalNotice : NO_DOOR_HERE;
 
   return (
-    <div className="flex min-h-(--full-screen-card) flex-col gap-8 md:grid md:min-h-142.5 md:grid-cols-[1.02fr_1fr] md:items-center md:gap-x-8 md:gap-y-6 lg:gap-x-17.5">
+    <div className="flex flex-1 flex-col gap-8 md:grid md:min-h-142.5 md:grid-cols-[1.02fr_1fr] md:items-center md:gap-x-8 md:gap-y-6 lg:gap-x-17.5">
       <header className="md:col-start-1 md:row-start-1">
         <Eyebrow>Your account</Eyebrow>
         <h1 className="max-w-[15ch] text-page-title">

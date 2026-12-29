@@ -37,7 +37,17 @@ function SectionMarkDrawing({ mark }: { mark: SectionMark }) {
 }
 
 const TAB_FACE =
-  'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-fine whitespace-nowrap transition-transform duration-(--duration-control) ease-spring'
+  'flex items-center justify-center rounded-full text-label-lg whitespace-nowrap transition-transform duration-(--duration-control) ease-spring'
+
+const faceOf = (open: boolean) => (open ? 'flex-none gap-2 px-4' : 'min-w-11 flex-1')
+
+function TabLabel({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <span data-slot="tab-label" className={open ? undefined : 'sr-only'}>
+      {children}
+    </span>
+  )
+}
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -96,13 +106,19 @@ export function PhoneTabBar() {
         }
       },
       bar: () => {
-        const box = rowRef.current?.getBoundingClientRect()
-        return { top: box?.top ?? 0, width: box?.width ?? 0 }
+        const row = rowRef.current
+        const box = row?.getBoundingClientRect()
+        const cells = Array.from(row?.querySelectorAll<HTMLElement>('a[data-i]') ?? [], (tab) => ({
+          left: tab.offsetLeft,
+          width: tab.offsetWidth,
+        }))
+        return { top: box?.top ?? 0, width: box?.width ?? 0, left: box?.left ?? 0, cells }
       },
       paint: (view: LensView) => {
         const lens = lensRef.current
         if (!lens) return
         lens.style.transform = view.transform
+        if (view.width !== undefined) lens.style.width = `${view.width}px`
         lens.style.opacity = view.visible ? '1' : '0'
         tintRefs.current.forEach((tint, cell) => {
           if (tint) tint.style.opacity = String(view.tints[cell] ?? 0)
@@ -136,6 +152,9 @@ export function PhoneTabBar() {
       if (event.persisted) lens.reset(indexRef.current)
     }
     const onResize = () => lens.repaint()
+    const resizeWatch = new ResizeObserver(onResize)
+    if (rowRef.current) resizeWatch.observe(rowRef.current)
+    document.fonts?.ready.then(onResize)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
@@ -155,6 +174,7 @@ export function PhoneTabBar() {
       window.removeEventListener('pageshow', onShow)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onHidden)
+      resizeWatch.disconnect()
       lens.dispose()
     }
   }, [])
@@ -196,11 +216,7 @@ export function PhoneTabBar() {
           aria-hidden="true"
           data-slot="phone-tab-lens"
           className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary-container shadow-[inset_0_1px_0_rgb(255_255_255/0.85),0_2px_6px_rgb(27_29_26/0.08)] will-change-transform"
-          style={{
-            width: `${100 / count}%`,
-            transform: `translateX(${Math.max(0, seeded.current) * 100}%)`,
-            opacity: seeded.current >= 0 ? 1 : 0,
-          }}
+          style={{ width: 44, opacity: 0 }}
         />
         {PRIMARY_LINKS.map((section, at) => (
           <Link
@@ -214,12 +230,14 @@ export function PhoneTabBar() {
             className={cn(
               reachesAThumb,
               TAB_FACE,
-              'font-medium text-on-surface focus-visible:outline-offset-[-6px] [-webkit-touch-callout:none]',
+              faceOf(index === at),
+              index === at ? 'font-semibold' : 'font-medium',
+              'text-on-surface focus-visible:outline-offset-[-6px] [-webkit-touch-callout:none]',
               pressed === at && 'motion-safe:scale-106',
             )}
           >
             <SectionMarkDrawing mark={section.mark} />
-            {section.label}
+            <TabLabel open={index === at}>{section.label}</TabLabel>
           </Link>
         ))}
         <div aria-hidden="true" data-slot="phone-tab-tint" className="pointer-events-none absolute inset-0 flex">
@@ -229,11 +247,11 @@ export function PhoneTabBar() {
               ref={(el) => {
                 tintRefs.current[at] = el
               }}
-              className={cn(TAB_FACE, 'font-semibold text-on-primary-container', pressed === at && 'motion-safe:scale-106')}
+              className={cn(TAB_FACE, faceOf(index === at), 'font-semibold text-on-primary-container', pressed === at && 'motion-safe:scale-106')}
               style={{ opacity: at === seeded.current ? 1 : 0 }}
             >
               <SectionMarkDrawing mark={section.mark} />
-              {section.label}
+              {index === at ? <TabLabel open>{section.label}</TabLabel> : null}
             </span>
           ))}
         </div>

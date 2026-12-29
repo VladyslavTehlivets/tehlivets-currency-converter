@@ -1,41 +1,58 @@
 import { shortMoment } from '@/lib/moments'
+import { pageCountOf } from '@/lib/pager-pages'
 import type { DatedRate } from '@/lib/worksheet-api'
-import { Bezel } from '@/components/bezel'
-import { Button } from '@/components/ui/button'
+import { Pager, type PagerState } from '@/components/pager'
+import { cn } from '@/lib/utils'
+import { ListRow } from '@/components/ui/list-row'
+
+export const RATES_PER_PAGE = 4
+
+function ChevronMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-(--mark-size) shrink-0 text-on-surface-variant">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
 
 export function RateFeed({
   rates,
-  onRemove,
+  onOpen,
+  controls,
   ref,
 }: {
   rates: DatedRate[]
-  onRemove: (rate: DatedRate) => void
+  onOpen: (rate: DatedRate) => void
+  controls: (state: PagerState) => React.ReactNode
   ref: React.Ref<HTMLUListElement>
 }) {
+  const pages = pageCountOf(rates.length, RATES_PER_PAGE)
   return (
-    <ul ref={ref} tabIndex={-1} aria-label="Your dated rates" className="flex flex-col gap-(--stack-gap) focus-visible:outline-none">
-      {rates.map((rate) => (
-        <li key={rate.id}>
-          <Bezel className="animate-none">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <strong className="font-semibold">
+    <Pager label="Your rates" pages={pages} controls={controls} trackStyle={{ minWidth: `${pages * 100}%` }}>
+      <ul
+        ref={ref}
+        tabIndex={-1}
+        aria-label="Your dated rates"
+        className="grid w-full grid-flow-col grid-rows-[repeat(4,60px)] auto-cols-[calc(100%/var(--pages))] focus-visible:outline-none"
+        style={{ '--pages': pages } as React.CSSProperties}
+      >
+        {rates.map((rate, at) => (
+          <li key={rate.id} className={cn('py-1', at % RATES_PER_PAGE === 0 && 'snap-start')}>
+            <ListRow onClick={() => onOpen(rate)}>
+              <span className="min-w-0">
+                <strong className="block font-semibold">
                   {rate.from} → {rate.to}
                 </strong>
-                <p className="mt-1 font-body text-headline-lg font-semibold tracking-normal tabular-nums wrap-anywhere text-on-surface">{rate.rate}</p>
-                <p className="mt-1 text-caption">{shortMoment(rate.ratedAt)}</p>
-              </div>
-              <Button
-                size="commit"
-                aria-label={`Remove ${rate.from} → ${rate.to} at ${shortMoment(rate.ratedAt)}`}
-                onClick={() => onRemove(rate)}
-              >
-                Remove
-              </Button>
-            </div>
-          </Bezel>
-        </li>
-      ))}
-    </ul>
+                <span className="block text-caption text-on-surface-variant">{shortMoment(rate.ratedAt)}</span>
+              </span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="min-w-0 font-semibold tabular-nums wrap-anywhere">{rate.rate}</span>
+                <ChevronMark />
+              </span>
+            </ListRow>
+          </li>
+        ))}
+      </ul>
+    </Pager>
   )
 }

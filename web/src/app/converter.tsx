@@ -37,7 +37,7 @@ function firstDraft(choices: string[], query: URLSearchParams): ConversionDraft 
 }
 
 function ExampleNoticeOnPhone({ besideRefusals }: { besideRefusals: boolean }) {
-  return <Notice className={cn('my-0 mt-3 short:mt-2 short:py-2 md:hidden', besideRefusals && 'short:hidden')}><span className="short:hidden">Your worksheet uses rates you provide. </span>Example rates, not market quotes.</Notice>
+  return <Notice className={cn('my-0 mt-3 short:mt-2 short:py-2 md:hidden', besideRefusals && 'short:sr-only')}><span className="short:hidden">Your worksheet uses rates you provide. </span>Example rates, not market quotes.</Notice>
 }
 
 export function Converter() {
@@ -70,7 +70,7 @@ export function Converter() {
   const workingSurface = (
     <>
       {trouble ? (
-        <Notice tone="trouble" role="status">
+        <Notice tone="trouble" role="status" className={cn('max-md:mt-0 max-md:mb-2 max-md:py-2', refusals.length > 0 && 'short:sr-only')}>
           {trouble}
         </Notice>
       ) : null}
@@ -93,7 +93,7 @@ export function Converter() {
   if (refusedHeading) {
     return (
       <>
-        <PageHead title={refusedHeading.title} lede={refusedHeading.lede} />
+        <PageHead title={refusedHeading.title} lede={refusedHeading.lede} quietOnPhone={refusals.length > 1} />
         <Bezel fullScreenOnPhone>{workingSurface}</Bezel>
       </>
     )

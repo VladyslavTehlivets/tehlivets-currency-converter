@@ -30,7 +30,7 @@ const COPY_FOR_CODE: Record<string, CopyForCode> = {
   invalid_currency: { message: 'Choose a currency from the list.', besideAnyOf: ['from'] },
   same_currency: { message: 'Choose two different currencies.', besideAnyOf: ['to'] },
   invalid_moment: {
-    message: 'Choose a date and time between 1900 and 2100.',
+    message: 'Choose a date and time from 1900 to 2100.',
     besideAnyOf: ['at', 'ratedAt'],
   },
   rate_exists: {

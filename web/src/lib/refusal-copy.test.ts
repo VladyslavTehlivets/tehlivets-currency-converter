@@ -35,6 +35,6 @@ describe('a refusal speaks in the words of the client', () => {
   it('a moment refusal sits beside the rate date on the rate form', () => {
     const placed = placeRefusals([{ code: 'invalid_moment', field: 'at' }], RATE_FIELDS)
 
-    expect(placed.besideField.ratedAt).toBe('Choose a date and time between 1900 and 2100.')
+    expect(placed.besideField.ratedAt).toBe('Choose a date and time from 1900 to 2100.')
   })
 })

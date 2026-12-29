@@ -17,7 +17,7 @@ export function CurrencyField({
   onChoose: (currency: string) => void
 }) {
   return (
-    <FormField fieldId={fieldId} label={label} error={error}>
+    <FormField fieldId={fieldId} label={label} error={error} inAPair>
       <NativeSelect
         id={fieldId}
         name={fieldId}

@@ -27,7 +27,9 @@ flowchart LR
     DB[(Postgres)] -.implements.-> P
 ```
 
-Below 768px the web client shows a glass top header and a glass bottom tab bar. The tab bar has three tabs: Convert, Rates, and How it works. Rates and the result show as feed cards and filter chips. From 768px the desktop header stays unchanged. See [ADR 0010](docs/adr/0010-the-phone-shell-is-a-glass-header-and-a-tab-bar-of-three-sections.md).
+Below 768px the web client shows a glass top header, one fixed stage, and a glass bottom dock. The dock has three items: Convert, Rates, and How it works. Only the open item shows its label. The footer is hidden on phones.
+
+Each phone screen fits one 390x844 viewport with no vertical scroll. A `Pager` holds extra pages, with dots or segment tabs. Context actions open in a bottom sheet. Phone text is 14px or larger. From 768px the desktop header stays unchanged. See [ADR 0010](docs/adr/0010-the-phone-shell-is-a-glass-header-and-a-tab-bar-of-three-sections.md) and [ADR 0014](docs/adr/0014-each-phone-screen-fits-one-viewport.md).
 
 See [docs/api.md](docs/api.md) for the contract and [docs/adr](docs/adr) for decisions.
 

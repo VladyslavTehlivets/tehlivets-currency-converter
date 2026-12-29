@@ -16,6 +16,7 @@ colors:
   rule: '#d4d8d077'
   glass: '#ffffffa8'
   menu: '#faf9f3fa'
+  scrim: '#22252840'
 typography:
   display: Bricolage Grotesque
   body: Instrument Sans
@@ -76,7 +77,8 @@ Never round a decimal to fit its container.
 | `brand` | 21px | 19px |
 | `lead` | 18px | 17px |
 | `body-md` | 16px / 25px | 16px / 25px |
-| `unit`, `label-lg`, `caption`, `fine`, `eyebrow` | 15px, 14px, 13px, 12px, 11px | Same |
+| `unit`, `label-lg` | 15px, 14px | Same |
+| `caption`, `fine`, `eyebrow` | 13px, 12px, 11px | 14px each (ADR 0014). No phone text is smaller than 14px. |
 
 Heading weight is 600, line height is 1.07, and tracking is -0.045em.
 Title tracking is -0.025em. Metric tracking is -0.05em and line height is 1.1.
@@ -154,17 +156,50 @@ The shell adds no colour. It uses `glass`, `rule`, `menu`, `primary`, and `prima
 | `tab-bar-max` | 420px, centred with `margin-inline: auto` | Keeps the tabs in thumb reach on a landscape phone. |
 | `tab-bar-bottom` | `max(16px, env(safe-area-inset-bottom))` | Keeps the bar above the home indicator. |
 | `tab-pill-inset` | 3px | The current-tab pill sits inside the bar on every side. |
-| `mark-size` | 20px | A section mark reads above a 12px label. |
-| `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 8px)` | Bottom room of the page and space above the footer. The bar never covers content. |
+| `mark-size` | 20px | A section mark reads beside the 14px label of the open item. |
+| `tab-bar-room` | `calc(tab-bar-height + tab-bar-bottom + 8px)` | Bottom room of the page. The bar never covers content. |
 | `full-screen-card` | `calc(100dvh - header-top - header-height - stack-gap - tab-bar-room)` | One card fills the space between the header and the tab bar. |
 
 - Glass: `glass` fill, `glass-blur` and `shadow-island`. It has no edge.
 - With `prefers-reduced-transparency`, glass uses `menu` and no blur.
 - Lens: a `primary-container` pill with a white inset top highlight and a faint 2px/6px shadow (no ring) (Open Design pass, Soft Family) that slides under the open tab on unit-mass springs (ADR 0011). A press lifts it to 1.06. A drag carries it with a rubber band of 15% of a cell at the ends, and speed stretches it up to +14% wide and -7% tall. A page of no tab shows no lens.
 - Accent copy: a second copy of each tab in `on-primary-container` shows through as far as the lens covers it, so the label colour follows the lens. The accent copy uses weight 600 and the other copies weight 500, so the open tab differs by more than hue.
-- Other tabs: `on-surface` at weight 500 (the desktop header links follow: current link weight 600, others 500). A tab label uses `fine` (12px). Marks are inline SVG in `currentColor`, 1.5 stroke.
+- Other tabs: `on-surface`, mark only. Their label stays in the DOM as visually hidden text, so it is the accessible name (ADR 0014). The desktop header links keep current weight 600, others 500. Marks are inline SVG in `currentColor`, 1.5 stroke.
+- Open tab: mark and label side by side, `label-lg` (14px) at weight 600, 8px gap, 16px side padding. It takes the width of its content. The other tabs share the rest at `target-min` (44px) or more each.
 - Chosen chip: `primary` fill, `on-primary` text, weight 600 and a leading check mark. Other chips: `quiet-fill`, weight 500 and `shadow-cta-quiet`.
 - With `forced-colors`, the current tab and the chosen chip get a 2px `Highlight` border.
+
+## Phone screen
+
+Reason: ADR 0014 asks that each phone screen fits one 390x844 viewport with no vertical scroll.
+These rules apply below 768px only. From 768px the screens do not change.
+The section adds one colour, `scrim`, and the sizes below. All other values come from this file.
+
+| Token or rule | Value | Reason |
+| --- | --- | --- |
+| Shell | One column of `viewport-min` (`100dvh`): header, stage, `tab-bar-room` | The page has one fixed frame. The phone footer is removed. |
+| Stage | Page head, then one `Bezel` that takes the rest of the height (`flex: 1`), as a minimum height | A shorter viewport scrolls. Content never clips. |
+| Page head | `Eyebrow` with 8px bottom margin, then `page-title`. No lede on a phone. | The card body carries the state text. The head stays at two lines. |
+| Head gap | `stack-gap` (12px) under the page head | Same rhythm as the header gap. |
+| Card foot | The main call to action sits at the bottom of the card (`margin-top: auto`) | The action stays in the thumb zone. |
+| One notice slot | A card shows at most one `Notice`. A trouble notice replaces the example notice. | Keeps the stage inside the viewport. |
+| `header-signin` | `primary-container` pill, `on-primary-container` text, `label-lg` weight 600, `target-min` tall, 16px side padding | The sign-in link moves from the footer into the header. On `/sign-in` it uses `primary` fill and `aria-current="page"`. |
+| `pager` | A CSS scroll-snap row. Each page is 100% of the card width. | One primitive for result pages, rate pages and method steps. |
+| `pager-dot` | 8px circle, `on-surface-variant` at 45% | Shows the page count. Dots are not controls. |
+| `pager-dot-current` | 24px by 8px pill, `primary` | Shape and colour both mark the current page. |
+| `pager-dot-gap` | 8px | Dots read as one group. |
+| Dot limit | 7 dots. More pages show a `2 / 12` counter in `label-lg`. | Dots stop being countable above 7. |
+| `rate-page-size` | 5 rows | Five 60px rows fit the rates card at 390x844. |
+| `list-row-min` | 60px: `target-min` plus 8px above and below | A whole row is one tap target. |
+| `sheet` | Bottom dialog, full width, `menu` fill, `shadow-menu`, 33px top radius (phone bezel), 8px top padding, 16px plus `safe-area-inset-bottom` under the last control | Holds context actions. It covers the dock while open. |
+| `sheet-grab` | 36px by 5px pill, `on-surface-variant` at 35% | Signals the sheet can close by a swipe down. Decorative only. |
+| `scrim` | `#22252840` (`on-surface` at 25%) | Dims the page behind a sheet. Text under it is not read. |
+
+- The pager is a focusable region with `aria-roledescription="carousel"` and a name. Left and Right arrows move one page.
+- A visually hidden live status says `Page 2 of 3` after each move.
+- A pager has a text cue as well as dots: a swipe hint line or a `Next step` call to action.
+- A sheet is a Radix `Dialog` from the installed `radix-ui`. Escape, the `Close` button and a scrim tap close it. Focus returns to the row that opened it.
+- A tab label, chip, button or call to action never truncates and never has a fixed width. Test it with `Jak to działa`, `Przelicz`, `Kursy`, `Як це працює`, `Конвертувати` and `Курси`.
 
 ## Control rules
 

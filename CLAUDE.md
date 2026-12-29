@@ -39,6 +39,7 @@ Run `docker compose up -d --build --wait`. It serves `http://10.13.13.4:7070` (A
 - Do not hand-edit `docs/architecture.md`. It is generated.
 - API contract lives in `docs/api.md`. Keep it current.
 - The phone shell reads `PRIMARY_LINKS`. Keep touch targets at 44px or more and add no sideways scroll at 360px (ADR 0010).
+- Every phone screen fits one 390x844 viewport with no scroll. Use `Pager` for extra pages and `Sheet` for context actions. Phone text is 14px or larger (ADR 0014). The e2e spec `every-phone-screen-fits-one-viewport` guards this.
 - The web client calls the API only through `web/src/lib/worksheet-api.ts`.
 
 ## Architecture

@@ -53,7 +53,7 @@ function RateChips({
   onChoose: (currency: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="Show rates that name" className="-mx-1.75 -mt-1.75 flex gap-2 overflow-x-auto p-1.75">
+    <div role="group" aria-label="Show rates that name" className="-mx-2 -mt-2 flex gap-2 overflow-x-auto p-2">
       <ChoiceChip chosen={chosen === null} onClick={() => onChoose(null)}>
         All
       </ChoiceChip>
@@ -82,10 +82,11 @@ function PhoneRates({
   rates: DatedRate[]
   chosenCurrency: string | null
   onChoose: (currency: string | null) => void
-  feedRef: React.Ref<HTMLUListElement>
+  feedRef: React.RefObject<HTMLUListElement | null>
   onRemove: (rate: DatedRate) => void
 }) {
   const [opened, setOpened] = useState<DatedRate | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const chips = currencyChipsOf(rates)
   const chosen = chosenCurrency !== null && chips.includes(chosenCurrency) ? chosenCurrency : null
   const shown = chosen === null ? rates : ratesNaming(rates, chosen)
@@ -96,7 +97,10 @@ function PhoneRates({
         key={chosen ?? 'all'}
         ref={feedRef}
         rates={shown}
-        onOpen={setOpened}
+        onOpen={(rate, row) => {
+          opener.current = row
+          setOpened(rate)
+        }}
         controls={({ page }) => (
           <p role="status" className="text-label-lg tabular-nums">
             {countLine(page, shown.length, rates.length, chosen)}
@@ -108,6 +112,7 @@ function PhoneRates({
       </NestedCtaLink>
       <Sheet
         open={opened !== null}
+        focusAfterClose={() => (opener.current?.isConnected ? opener.current : feedRef.current)}
         onOpenChange={(open) => !open && setOpened(null)}
         title={opened ? `${opened.from} → ${opened.to}` : ''}
         description={opened ? `${opened.rate} · ${shortMoment(opened.ratedAt)}` : ''}

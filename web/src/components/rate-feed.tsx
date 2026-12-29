@@ -22,7 +22,7 @@ export function RateFeed({
   ref,
 }: {
   rates: DatedRate[]
-  onOpen: (rate: DatedRate) => void
+  onOpen: (rate: DatedRate, opener: HTMLElement) => void
   controls: (state: PagerState) => React.ReactNode
   ref: React.Ref<HTMLUListElement>
 }) {
@@ -38,7 +38,7 @@ export function RateFeed({
       >
         {rates.map((rate, at) => (
           <li key={rate.id} className={cn('py-1', at % RATES_PER_PAGE === 0 && 'snap-start')}>
-            <ListRow onClick={() => onOpen(rate)}>
+            <ListRow onClick={(event) => onOpen(rate, event.currentTarget)}>
               <span className="min-w-0">
                 <strong className="block font-semibold">
                   {rate.from} → {rate.to}

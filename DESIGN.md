@@ -256,6 +256,76 @@ The page adds no colour and no size outside this file.
 | Door skeleton | `Skeleton` at 44px tall, `full` radius | Holds the door's place while the doors answer loads. |
 | Last notice | no bottom margin when no control follows it | The card keeps even padding. |
 
+## Phone typing
+
+Reason: item tehlivets-currency-converter-14 and ADR 0016. On a phone the keyboard takes about half of the screen.
+One Free Area owner writes `--free-top` and `--free-height` on `html`. CSS reads those values. No screen owns a local keyboard fix.
+These rules apply below 768px only. From 768px the current layout stays.
+This section adds no colour. It adds the sizes below. All other values come from this file.
+
+| Token or rule | Value | Reason |
+| --- | --- | --- |
+| `--free-top` | `visualViewport.offsetTop` | The typing surface starts where the visible page starts. |
+| `--free-height` | `visualViewport.height` | The typing surface is as tall as the visible page. |
+| `--roomy-height` | 420px | At 390x844 with free height near 55 percent, the header still fits. At 390x664 and 360x640 it does not. |
+| Keyboard open | `data-keyboard="open"` when a field has focus, scale is 1, and free height is below 75 percent of layout height | A pinch zoom never opens typing mode. |
+| Keyboard close | blur, or free height grows above 85 percent | The gap stops a flicker. |
+| Viewport | `interactiveWidget` is `resizes-visual` | ADR 0016. Do not use `resizes-content`. Safari uses `visualViewport`. |
+| Coordinates | The stage starts at `--free-top` and is `--free-height` tall | Never subtract keyboard height twice. |
+
+### The seven rules
+
+1. What you type stays in view. The field, its label, its error line and its main action sit above the keyboard.
+2. The rest steps aside. While a field has focus, the tab bar hides. It returns when the keyboard closes. The header stays only when free height is at least `--roomy-height`. When the header stays, it keeps the brand and Sign in. Below that, `data-free-room="tight"` hides the header.
+3. A form in a sheet rests on the keyboard. Sheet content scrolls inside the sheet. The title and the action row stay in view. The rates sheet has no field today.
+4. A short entry is one labelled field with its action. This product has no short-entry screen and no long text. Do not add either. Amount and Rate stay in their forms. The action stays under the form.
+5. Nothing jumps. Focus does not zoom the page. Closing the keyboard leaves no leftover page scroll. The place in the list stays.
+6. The keyboard matches the field. `type`, `inputmode`, `enterkeyhint`, `autocomplete` and `autocapitalize` fit the field. Enter does the next useful thing.
+7. Closing is easy. A tap outside the typing area, or a scroll of the stage, closes the keyboard and keeps the text. A sheet scroll keeps the keyboard.
+
+### Field kinds
+
+| Kind | Screens | Rest | Keyboard open | Error with keyboard open |
+| --- | --- | --- | --- | --- |
+| Short decimal | `/` Amount. `/rates/new` Rate. | The full form and the main action. The tab bar is visible. The tab bar never covers the action. | The focused field, its label and the main action stay. Sibling fields stay when free height is roomy. They hide when free height is tight or an error is open. The tab bar hides. | Same, with the inline error under the field. Amount: "Enter a positive number with a dot for decimals, like 12.50." Rate: "Enter a positive rate with a dot for decimals, like 4.25." |
+| Native choice | `/` and `/rates/new` From and To. | Two 49px selects in one row. | The OS picker is the keyboard. The pair, its error and the main action stay. | The pair stays. From: "Choose a currency from the list." To: "Choose two different currencies." |
+| Date-time | `/` Conversion date. `/rates/new` Rate date. | The date field after the pair. | The date picker is the keyboard. The field, its error and the main action stay. | "Choose a date and time from 1900 to 2100." |
+| Email and password | `/sign-in` Test email and Test password, when the test door is open. | Both fields and `Sign in to dev`. | The focused field and `Sign in to dev` stay. The other field may leave view. | The required line stays under the field. Password Enter is Go. |
+
+### Screens and tests
+
+| Screen | Field | Kind | Test |
+| --- | --- | --- | --- |
+| `/` | `#amount` | Short decimal | `the-phone-keyboard-keeps-the-conversion-field-in-view` |
+| `/` | `#from`, `#to` | Native choice | `the-phone-keyboard-keeps-the-conversion-field-in-view` |
+| `/` | `#at` | Date-time | `the-phone-keyboard-keeps-the-conversion-field-in-view` |
+| `/rates/new` | `#from`, `#to` | Native choice | `the-phone-keyboard-keeps-the-rate-field-in-view` |
+| `/rates/new` | `#rate` | Short decimal | `the-phone-keyboard-keeps-the-rate-field-in-view` |
+| `/rates/new` | `#ratedAt` | Date-time | `the-phone-keyboard-keeps-the-rate-field-in-view` |
+| `/sign-in` | `#test-email` | Email | `the-phone-keyboard-keeps-the-test-door-field-in-view` |
+| `/sign-in` | `#test-password` | Password | `the-phone-keyboard-keeps-the-test-door-field-in-view` |
+
+`/rates`, `/result` and `/how-it-works` have no field. Confirmation after a conversion has no field.
+
+### Other typing rules
+
+| Part | Rule |
+| --- | --- |
+| Zoom | Field text is 16px or more (`body-md`). Never set `maximum-scale` or `user-scalable=no`. |
+| Action | The main action stays at the card foot, directly above the keyboard. Height is `cta-min` (50px). |
+| Card head | While typing, the hero title, the page head, the card eyebrow and the example notice hide. The field label stays. |
+| Space | Reuse phone gutters, 49px fields (`input-min`), 50px actions and 44px targets. |
+| Error | Error fill `input-error-fill`, error text `error`, icon and corrective text. `role="alert"` and `aria-describedby`. Focus moves to the first refused field. |
+| Focus | Keep the existing 2px field focus ring. Escape dismisses typing first. |
+| Restore | Save window scroll and stage scroll before focus. Restore them after blur. Moving between fields keeps typing mode. |
+| Desktop | From 768px a hardware keyboard does not shrink the page. |
+
+Amount and Rate use `inputmode="decimal"`, `autocomplete="off"` and `autocapitalize="none"`. Amount uses Enter Next. Rate uses Enter Next. The last date field uses Enter Done.
+From and To stay native selects. Dates stay `datetime-local`.
+Test email uses `type="email"`, `autocomplete="username"`, `autocapitalize="none"` and Enter Next.
+Test password uses `type="password"`, `autocomplete="current-password"` and Enter Go.
+A small stage scroll is allowed. A cut card or a hidden action is not.
+
 ## Do and do not
 
 Keep the approved typography, bezel materials, and restrained spring motion.
